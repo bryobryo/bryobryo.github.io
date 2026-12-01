@@ -1,0 +1,62 @@
+---
+title: NewYear_CTF_2025
+date: 2026-03-04 21:50:07
+tags:
+categories:
+  - Practice
+toc: true
+---
+
+# NewYear_CTF_2025
+
+***
+
+[TOC]
+
+
+
+## misc
+
+### 猜谜
+
+> 新！年！好！来猜个谜⑧
+>
+> 稀里糊涂的npm将好几种空格混在一起了，你能找到这段空格的秘密吗
+>
+> 请将得到的结果用flag{}包裹提交
+
+[ ^附件]:secret.txt
+
+```text
+                                                                            
+```
+
+明显是零宽，这么多字符。
+
+AI一把梭，发现只有U+2004,U+2005,U+2006三种
+
+经过尝试，U+2005当作分隔符，用摩斯密码解密可得**H4PPY_NEW_YEAR!!**
+
+`flag{H4PPY_NEW_YEAR!!}`
+
+
+
+### 進撃の巨人
+
+> 寒假不刷 CTF，就来追番吧×
+>
+> （快来跨年做题っ ̯ -｡
+>
+> 巨人在此祝你新年快乐，来找彩蛋~~
+>
+> 注：此题格式为NewYearCTF{****}
+
+[ ^附件]:attachment.zip
+
+emm看见了unkonwn（乱码）和key.jpg，第一个想到了是VC容器，用key.jpg挂载，得到了pcapng。
+
+很抱歉又双叒叕被秒了，直接strings
+
+**TmV3WWVhckNURntCVjFWVzR5MXQ3WFVoYXBweW5ld3llYXIhfQ==**
+
+base64解码可得`NewYearCTF{BV1VW4y1t7XUhappynewyear!}`

@@ -1,4 +1,4 @@
-name: Deploy Astro main blog
+name: Deploy Hexo Butterfly blog
 on:
   push:
     branches: [main]
@@ -8,10 +8,6 @@ permissions:
 concurrency:
   group: astro-main-pages
   cancel-in-progress: false
-env:
-  SITE_URL: https://rekjorekjo.github.io
-  BASE_PATH: /
-  ASTRO_TELEMETRY_DISABLED: '1'
 jobs:
   build:
     if: github.repository == 'rekjorekjo/rekjorekjo.github.io'
@@ -22,16 +18,17 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: hexo/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chrome
-      - run: npm run check
-      - run: npm test
+        working-directory: hexo
       - run: npm run build
-      - run: node scripts/audit-preview.mjs
+        working-directory: hexo
+      - run: npm run audit:images
+        working-directory: hexo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: hexo/public-butterfly-restored
   deploy:
     if: github.repository == 'rekjorekjo/rekjorekjo.github.io'
     needs: build
@@ -44,7 +41,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy main site
+      - name: Deploy Butterfly site
         id: deployment
         uses: actions/deploy-pages@v4
         with:

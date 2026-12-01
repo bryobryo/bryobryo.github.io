@@ -1,0 +1,270 @@
+body {
+    background: url(../images/bkground.jpg);
+    background-repeat: no-repeat; 
+    background-attachment: fixed; 
+    background-size: cover;      
+    background-position: center; 
+}
+.content-wrap {
+  background: rgba(0,0,0,0.6) //调节背景透明度
+}
+.sidebar {
+  opacity: 0.9; 
+}
+
+.sidebar-inner {
+  background: rgba(0,191,255,0.6) none repeat scroll !important; //调节侧栏背景透明度，不覆盖到字体，头像等
+}
+.popup {
+  opacity: 0.8; //调节弹出框透明度
+}
+.header-inner {
+  background: rgba(0,191,255,0.6); 
+}
+.site-brand-container{
+  background: rgba(0,191,255,0.6); //调节标题栏透明度
+}
+.main-inner > .sub-menu,
+.main-inner > .post-block,
+.main-inner > .tabs-comment,
+.main-inner > .comments,
+.main-inner > .pagination {
+    background: rgba(245, 245, 245, 0.8); /* 背景色透明度设置 */
+}
+img {
+    opacity: 1; /* 设置图片不透明 */
+}
+.table-container {
+    opacity: 1; /* 设置 table-container 不透明 */
+}
+.footer {
+  color: #5bfcec;
+}
+
+// 添加到现有 styles.styl 中
+
+// 侧边栏菜单和TOC文字颜色
+.sidebar-nav li a,
+.sidebar-toc li a,
+.sidebar a {
+  color: #ffffff !important;  // 白色文字
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);  // 添加文字阴影增强可读性
+  &:hover {
+    color: #e6f7ff !important;  // 浅蓝色悬停
+    text-decoration: none;
+  }
+}
+
+// 当前激活的菜单项
+.sidebar-nav li.active a,
+.sidebar-toc li.active a {
+  color: #ffeb3b !important;  // 黄色高亮
+  font-weight: bold;
+}
+
+// TOC标题
+.post-toc .post-toc-title {
+  color: #ffffff !important;
+  border-bottom-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* ====== 修复侧边栏各种标题颜色 ====== */
+
+/* ====== 只针对侧边栏的样式，不影响文章内容 ====== */
+
+/* 1. 侧边栏主标题 (Table of Contents, Overview 等) */
+.sidebar .sidebar-inner .sidebar-header {
+  color: #ffffff !important;
+  border-bottom-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.sidebar .post-toc .post-toc-title,
+.sidebar .sidebar-nav .sidebar-nav-active,
+.sidebar .sidebar-nav .site-state-item-name {
+  color: #ffffff !important;
+  border-bottom-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* 2. Posts, Categories, Tags 等链接颜色 - 仅在侧边栏内 */
+.sidebar .site-state-item {
+  a {
+    color: #e6f7ff !important;
+    &:hover {
+      color: #ffffff !important;
+    }
+  }
+  
+  .site-state-item-count {
+    color: #ff8400 !important;  /* 黄色数字 */
+  }
+}
+
+/* 3. 侧边栏段落文字 (如站点描述) - 仅在侧边栏内 */
+.sidebar p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 4. 侧边栏所有链接的通用设置 - 仅在侧边栏内 */
+.sidebar a,
+.sidebar .sidebar-nav li a,
+.sidebar .post-toc ol li a,
+.sidebar .site-state-item a,
+.sidebar .menu-item a {
+  color: #e6f7ff !important;
+  border-bottom: none !important;
+  text-decoration: none !important;
+  
+  &:hover {
+    color: #fc0000 !important;  /* 红色悬停 */
+    text-decoration: none !important;
+  }
+}
+
+/* 5. 特别针对 TOC 标题 - 仅在侧边栏内 */
+.sidebar .post-toc .post-toc-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff !important;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* 6. 侧边栏的 H1-H6 标题 - 仅在侧边栏内 */
+.sidebar h1,
+.sidebar h2,
+.sidebar h3,
+.sidebar h4,
+.sidebar h5,
+.sidebar h6 {
+  color: #ffffff !important;
+}
+
+/* 7. 文章分类和标签页面的链接 - 仅在侧边栏内 */
+.sidebar .category-list a,
+.sidebar .tag-list a {
+  color: #e6f7ff !important;
+  &:hover {
+    color: #ffff00 !important;
+  }
+}
+
+/* 10. 侧边栏底部社交链接 - 仅在侧边栏内 */
+.sidebar .links-of-author a,
+.sidebar .links-of-blogroll a {
+  color: #e6f7ff !important;
+  border-bottom: none !important;
+  
+  &:hover {
+    color: #ffff00 !important;
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* 11. 侧边栏内部所有文本内容 - 仅在侧边栏内 */
+.sidebar .sidebar-inner {
+  color: #ffffff !important;
+  
+  *:not(a) {
+    color: inherit !important;
+  }
+}
+
+/* 12. 覆盖 NexT 默认的主题色 - 仅在侧边栏内 */
+.sidebar .fa,
+.sidebar .fab,
+.sidebar .fas,
+.sidebar .far {
+  color: #e6f7ff !important;
+}
+
+.sidebar a:hover .fa,
+.sidebar a:hover .fab,
+.sidebar a:hover .fas,
+.sidebar a:hover .far {
+  color: #ffff00 !important;
+}
+
+/* 13. 确保所有数字统计也有合适的颜色 - 仅在侧边栏内 */
+.sidebar .site-state-item .site-state-item-count {
+  color: #ffe600 !important;
+  font-weight: bold;
+}
+
+/* 14. 强制覆盖橙色相关样式 - 仅在侧边栏内 */
+.sidebar [style*="color: orange"],
+.sidebar [style*="color: #ff9800"],
+.sidebar [style*="color: #ffa500"] {
+  color: #e6f7ff !important;
+}
+
+/* 16. 侧边栏滚动条美化 */
+.sidebar-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-inner::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-inner::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* ====== 顶部菜单栏样式 ====== */
+/* 菜单栏用黑色字体，悬停红色 */
+.header-inner .menu .menu-item a {
+  color: #000000 !important;  /* 黑色字体 */
+  font-weight: 500;
+  
+  &:hover {
+    color: #fc0000 !important;  /* 红色悬停 */
+  }
+}
+
+/* 如果菜单在 header 外部，也需要设置 */
+.menu .menu-item a {
+  color: #000000 !important;
+  
+  &:hover {
+    color: #fc0000 !important;
+  }
+}
+
+/* 当前激活的菜单项 */
+.menu .menu-item.active a {
+  color: #fc0000 !important;  /* 激活时红色 */
+  font-weight: bold;
+}
+
+/* ====== 恢复文章内容的正常颜色 ====== */
+/* 确保文章区域不受侧边栏样式影响 */
+.post-body,
+.post-content,
+.article-entry {
+  color: #333 !important;  /* 文章内容恢复黑色 */
+  
+  p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote {
+    color: inherit !important;  /* 继承父级颜色 */
+  }
+  
+  a {
+    color: #0066cc !important;  /* 文章内链接恢复蓝色 */
+    &:hover {
+      color: #fc0000 !important;  /* 悬停红色 */
+    }
+  }
+}
+
+/* 确保主体内容不受影响 */
+.main-inner,
+.content-wrap,
+.container,
+.content {
+  color: #333 !important;
+}

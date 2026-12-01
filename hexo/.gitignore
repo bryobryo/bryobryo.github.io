@@ -1,0 +1,5 @@
+node_modules/
+public-butterfly-restored/
+db.json
+*.log
+.deploy*/
