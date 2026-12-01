@@ -1,6 +1,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+process.on('uncaughtException', error => {
+  console.error('::error::' + error.message.replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D'));
+  process.exitCode = 1;
+});
 const root = path.resolve(__dirname, '../public-butterfly-restored');
 const origin = 'https://rekjorekjo.github.io';
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);

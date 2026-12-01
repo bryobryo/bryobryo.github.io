@@ -8,6 +8,8 @@ permissions:
 concurrency:
   group: astro-main-pages
   cancel-in-progress: false
+env:
+  TZ: Asia/Shanghai
 jobs:
   build:
     if: github.repository == 'rekjorekjo/rekjorekjo.github.io'
