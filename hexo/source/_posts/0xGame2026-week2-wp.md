@@ -3,7 +3,7 @@ title: 0xGame2026-week2-wp
 date: 2026-10-21 21:09:49
 tags:
 categories:
-  - competitons
+  - competitions
 toc: true
 mathjax: true
 ---
