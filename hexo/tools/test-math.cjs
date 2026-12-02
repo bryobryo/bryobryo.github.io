@@ -21,4 +21,6 @@ assert(kramed(protect('![图](/image.png)\n$$\nx^2\n$$\n**后文**')).includes('
 assert(kramed(protect('$x$ **后文**')).includes('<strong>后文</strong>'));
 const quote = kramed(protect('> 定义\n> $$\n> x_1+x_2\n> $$\n> **后文**\n'));
 assert(quote.includes('<blockquote>') && quote.includes('x_1+x_2\n</script>') && !quote.includes('\n> x_1'));
+const inequality = protect(String.raw`范围 \(|z|<X\)，随后求 \(\delta\)。`);
+assert.equal((inequality.match(/type="math\/tex"/g) || []).length, 2);
 console.log('TeX delimiters, subscripts, products, matrices, legacy inline math and code preservation passed.');

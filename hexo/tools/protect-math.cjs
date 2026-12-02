@@ -28,7 +28,7 @@ module.exports = function protectMath(text) {
       const indent = rest.match(/^(?: {4}|\t)[^\n]*(?:\n|$)/);
       if (indent) { result += indent[0]; i += indent[0].length; continue; }
     }
-    const html = rest.match(/^<(script|pre|code|style|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/i) || rest.match(/^<\/?[A-Za-z][^>]*>/);
+    const html = rest.match(/^<(script|pre|code|style|textarea)\b[^>]*>[\s\S]*?<\/\1\s*>/i) || rest.match(/^<\/?[A-Za-z][\w:-]*(?:\s+[A-Za-z_:][\w:.-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/);
     if (html) { result += html[0]; i += html[0].length; continue; }
     if (text[i] === '`') {
       const run = rest.match(/^`+/)[0], end = text.indexOf(run, i + run.length);
@@ -54,7 +54,7 @@ module.exports = function protectMath(text) {
       const inlineParagraph = !['$', '\\('].includes(open) || !/\n\s*\n/.test(inner);
       // Old exports also escape ordinary parentheses/brackets. Require math
       // content before interpreting those punctuation escapes as TeX.
-      const latexContent = /\\[A-Za-z]+|[_^{}=]|(?<!\\)[+*/]/.test(inner) || /^[a-zA-Z0-9]$/.test(inner);
+      const latexContent = /\\[A-Za-z]+|[_^{}=<>|]|(?<!\\)[+*/]/.test(inner) || /^[a-zA-Z0-9]{1,3}$/.test(inner);
       const bracketMath = !['\\(', '\\['].includes(open) || (latexContent && !/\n\s*\n/.test(inner));
       if (end !== -1 && inner && !crossesCode && inlineParagraph && bracketMath) {
         if (open === '$$') {
