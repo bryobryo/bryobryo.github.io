@@ -7980,7 +7980,7 @@ if __name__ == "__main__":
 
 RFF 模型本质是：
 
-logit(x)=∑aicos⁡(wi⋅x+bi)+c\text{logit}(x)=\sum a_i\cos(w_i\cdot x + b_i)+clogit(x)=∑aicos(wi⋅x+bi)+c
+$\operatorname{logit}(x)=\sum_i a_i\cos(w_i\cdot x+b_i)+c$
 
 输出是logit > 0的符号判断。
 
@@ -7998,11 +7998,11 @@ s = sign(logits0)（把 0 当成 +1，避免边界）
 
 sign(logit(xi+sk))=−si\text{sign}(\text{logit}(x_i + sk)) = -s_isign(logit(xi+sk))=−si
 
-等价于：si⋅logit(xi+sk)<0s_i \cdot \text{logit}(x_i + sk) < 0si⋅logit(xi+sk)<0
+等价于：$s_i\cdot\operatorname{logit}(x_i+sk)<0$
 
 于是用hinge / ReLU损失：
 
-loss=1N∑max⁡(0,si⋅logit(xi+sk))\text{loss}=\frac{1}{N}\sum \max(0, s_i\cdot \text{logit}(x_i + sk))loss=N1∑max(0,si⋅logit(xi+sk))
+$\mathrm{loss}=\frac{1}{N}\sum_i\max(0,s_i\cdot\operatorname{logit}(x_i+sk))$
 
 当所有项都 < 0 时，loss 接近 0，意味着全部翻转。
 

@@ -23,6 +23,8 @@ jobs:
           cache-dependency-path: hexo/package-lock.json
       - run: npm ci
         working-directory: hexo
+      - run: npm run test:math
+        working-directory: hexo
       - run: npm run build
         working-directory: hexo
       - run: npm run audit:images

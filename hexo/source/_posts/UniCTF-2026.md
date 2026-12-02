@@ -1086,45 +1086,55 @@ if __name__ == "__main__":
 
 对拟群 `*`（即 `T`）定义左右除法：
 
-- 左除：a\c=ba\backslash c = ba\c=b 使得 a∗b=ca*b=ca∗b=c
-- 右除：c/b=ac / b = ac/b=a 使得 a∗b=ca*b=ca∗b=c
+- 左除：$a\backslash c=b$ 使得 $a*b=c$
+- 右除：$c/b=a$ 使得 $a*b=c$
 
-然后取任意固定元 eee（这里取 `e=0`），定义：
+然后取任意固定元 $e$（这里取 `e=0`），定义：
 
-x+y=(x/e)∗(e\y)x + y = (x/e) * (e\backslash y)x+y=(x/e)∗(e\y)
+$
+x+y=(x/e)*(e\backslash y)
+$
 
-可以验证这是一个 **交换结合** 的阿贝尔群（本题里同构于 Z4×Z4\mathbb{Z}_4 \times \mathbb{Z}_4Z4×Z4）。
+可以验证这是一个 **交换结合** 的阿贝尔群（本题里同构于 $\mathbb{Z}_4\times\mathbb{Z}_4$）。
 
 #### 2.将 `*` 写成仿射形式
 
 在该 `+` 下枚举常数并约束同态条件，可唯一确定：
 
-x∗y=φ(x)+ψ(y)+kx * y = \varphi(x) + \psi(y) + kx∗y=φ(x)+ψ(y)+k
+$
+x*y=\varphi(x)+\psi(y)+k
+$
 
 （本题里常数项对应的群元素是固定的。）
 
 #### 3.证明并利用 `D` 的可分解性
 
-因为 `*` 是“φ(x)+ψ(y)+k\varphi(x)+\psi(y)+kφ(x)+ψ(y)+k”这种**对两边可分离相加**的结构，而 `D` 的构造只是在不同维度上做 `reduce/roll` 和 `g(u,v)=(((u*v)*u)*v)` 这种组合，所以最终仍满足：
+因为 `*` 是“$\varphi(x)+\psi(y)+k$”这种**对两边可分离相加**的结构，而 `D` 的构造只是在不同维度上做 `reduce/roll` 和 `g(u,v)=(((u*v)*u)*v)` 这种组合，所以最终仍满足：
 
-D(A,B)=F(A)+G(B)+CD(A,B)=F(A)+G(B)+CD(A,B)=F(A)+G(B)+C
+$
+D(A,B)=F(A)+G(B)+C
+$
 
-其中 C=D(0,0)C=D(0,0)C=D(0,0)，并且 F(A)=D(A,0)−CF(A)=D(A,0)-CF(A)=D(A,0)−C，G(B)=D(0,B)−CG(B)=D(0,B)-CG(B)=D(0,B)−C。
+其中 $C=D(0,0)$，并且 $F(A)=D(A,0)-C$，$G(B)=D(0,B)-C$。
 
 于是公开的
 
-- p1=D(c,k)p1 = D(c,k)p1=D(c,k)
-- p2=D(k,q)p2 = D(k,q)p2=D(k,q)
+- $p_1=D(c,k)$
+- $p_2=D(k,q)$
 
 就变成线性方程：
 
-G(k)=p1−F(c)−C,G(q)=p2−F(k)−CG(k)=p1 - F(c) - C,\quad G(q)=p2 - F(k) - CG(k)=p1−F(c)−C,G(q)=p2−F(k)−C
+$
+G(k)=p_1-F(c)-C,\quad G(q)=p_2-F(k)-C
+$
 
 #### 4.求逆得到 `k`、`q`
 
-`G` 是群自同态（可逆线性变换），在 Z4\mathbb{Z}_4Z4 模上可通过构造其矩阵表示并做模 4 高斯消元求解。恢复 `k,q` 后即可按原脚本算：
+`G` 是群自同态（可逆线性变换），在 $\mathbb{Z}_4$ 模上可通过构造其矩阵表示并做模 4 高斯消元求解。恢复 `k,q` 后即可按原脚本算：
 
-key=SHA256(str(sk))key = \text{SHA256}(\text{str}(sk))key=SHA256(str(sk))
+$
+\mathrm{key}=\operatorname{SHA256}(\operatorname{str}(sk))
+$
 
 再用 AES-CTR 解密得到 flag。
 
