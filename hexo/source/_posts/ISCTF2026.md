@@ -8,6 +8,8 @@ toc: true
 mathjax: true
 ---
 
+![ISCTF2026 战队成绩榜](/images/isctf2026/leaderboard.png)
+
 ## Misc
 
 ### 签到：小蓝鲨学写诗
