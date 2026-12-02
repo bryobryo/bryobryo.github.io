@@ -8181,6 +8181,616 @@ ISCTF{C0NGr@duIat1on4_u_F1nd_tH4_f1Ag_fR0m_Th3_n@t1ve}
 
 
 
+### 拨号时代
+
+> 小蓝鲨的机房里还剩一条上世纪风格的拨号备份链路。运维留下了一份离线维护客户端和一段备份链路流量。请从昨晚的正式备份中取回封存的信封。
+> 
+> 
+
+#### 文件与总体流程
+
+APK 中有三个关键资源：
+
+
+```text
+assets/backup_session.bin
+assets/diagnostic_trace.bin
+assets/dsp_handler.bin
+```
+
+抓包不是普通的登录流量。UDP payload 的布局是：
+
+
+```text
+DIALKEY6 | u32le(private_key_len) | RSA-2048 PKCS#8 DER | 32-byte context
+```
+
+最后的 32 字节也必须保留：
+
+
+```text
+f5d0530466d7a88cd38408452eee7e1ddfd16d9470ed820d4b69dd4ba682b3b4
+```
+
+解题步骤：
+
+- 反编译 APK，得到归档格式、`Host.open` 的密钥派生和 Lua 调用顺序。
+
+- 用 `dsp_handler.bin` 的 `0x93` 命令恢复每条 trace 的启动 state。
+
+- 用启动 state 调用 `0xB4`，得到材料 `M` 和真实的 operation/sequence。
+
+- 认证内层 `ENV4`，按 Lua 逻辑生成 32 字节 witness。
+
+- 使用抓包中的 RSA 私钥、context、native gate 认证外层 `D6O1`。
+
+- 只在真实 operation 为 `0xB4` 的记录中选择最大序号。
+
+#### 恢复诊断启动状态
+
+固件入口为 `0x1010484`，调用约定为：
+
+
+```text
+x0 = command
+x1 = state[16]
+x2 = input
+x3 = input length
+x4 = output
+```
+
+`0x93` 的状态转移为：
+
+
+```text
+z = a ^ (a << 11) ^ stimulus
+n = d ^ z ^ (z >> 8) ^ (d >> 19)
+k = (3 * round + 5) % 31 + 1
+y = rol32(b ^ d, k) ^ rol32(n, 7) ^ stimulus ^ c
+v = y >> ((7 * round) % 17)
+state = (b, c, d, n)
+```
+
+采样值先经过 16 位编码：
+
+
+```text
+x = (v * 0x9e37 + round * 0x6d2b + 0x1f3d) & 0xffff
+sample = rol16(x, round % 7 + 1) ^ 0xa73d
+```
+
+奇数 round 的两个采样字节交换。`0x9e37` 在模 `2^16` 下可逆，所以可以逆编码。前 16 条观测对 128 位启动 state 是 GF\(2\) 线性的，直接对零向量和 128 个基向量求差即可建立矩阵。后 4 条观测用于验证。
+
+恢复结果：
+
+snapshot hint 只有第一条碰巧正确，不能直接使用 hint。
+
+#### 解析 ENV4 与真实序号
+
+使用 boot state 调用 `0xB4`，固件返回：
+
+
+```text
+M[32] | operation[u32le] | sequence[u32le]
+```
+
+内层 ENV4：
+
+
+```text
+K = SHA256("DIAL4-ENVELOPE\0" || M || trace_nonce
+           || SHA256(dsp_handler.bin) || SHA256(trace))
+AAD = SHA256(session_prefix) || SHA256(trace) || env_header[:18]
+```
+
+三条记录返回的真实目录如下：
+
+内层 JSON 的字段不能盲信：三条 JSON 都写成 `operation=180, sequence=114`。真实值来自固件返回的 8 字节，并且会参与外层 AAD。
+
+#### Lua witness 与 native gate
+
+Lua 先按 round 排序执行归档中的 20 轮 `0x93`，再继续执行 `diagnostic_trace.bin` 中的 4 个 round，不复位。四个 8 字节返回值拼接成 witness。
+
+目标记录的 witness 为：
+
+
+```text
+000800418ee0000004080041bacd0000000800415cbe00000408004150300000
+```
+
+`Bridge.gate` 的第五个参数在 `Integrity.check` 成功后会与固定 mask 异或。mask 为：
+
+
+```text
+1f11f0fd5ecfc355784f1c5360c80337046d7c14ff36031cc4b234f5b82f4ccf
+```
+
+`classes.sig` 的 HMAC 可以用它验证，说明 arm 状态正确。
+
+#### 外层 D6O1
+
+
+```text
+context = SHA256("D6PATCH\0" || pcap_context
+                 || SHA256(private_key_DER) || boot_state || witness)
+
+secret = RSA-OAEP-SHA256/MGF1-SHA256.decrypt(wrapped)
+g = gate(boot_state, M, witness, capture_id, context)
+K = SHA256("DIAL6-OUTER\0" || secret || boot_state || M
+           || SHA256(diagnostic_trace) || witness || g || context)
+AAD = "D6ENV\0" || capture_id || LE32(operation)
+       || LE32(sequence) || SHA256(diagnostic_trace)
+```
+
+AES\-GCM 认证结果：
+
+
+```text
+95a6d606… -> ISCTF{d14l6_0d0809b393118e950c47b7f0}
+784af494… -> ISCTF{d14l6_7f82fe662b74e6bdc76e13e9}
+352f1937… -> ISCTF{d14l6_1e4334001096aaca152f9047}
+```
+
+选真实 `0xB4` 记录中序号最大的条目，得到目标 Flag。
+
+
+
+```text
+ISCTF{d14l6_7f82fe662b74e6bdc76e13e9}
+```
+
+### 蓝鲨checker
+
+> 这是蓝鲨公司最新研制的检测器，你能从中找出隐藏的秘密吗？
+> 
+> 
+
+#### 0x01 前期侦察
+
+```bash
+$ file attachment.apk
+attachment.apk: Android package (APK), with gradle app-metadata.properties, with APK Signing Block
+
+$ aapt dump badging attachment.apk
+package: name='com.Byte.flag_checker' versionCode='1' versionName='1.0'
+application-label:'BlueShark checker'
+launchable-activity: name='com.Byte.flag_checker.MainActivity'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+```
+
+so 里 `strings` 直接就有料：
+
+
+```bash
+$ strings -a -n 4 lib/arm64-v8a/libflagChecker.so
+/proc/self/status
+/proc/thread-self/status
+TracerPid: %d
+nativeCheck
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+QzBOR3JAZHVJYXQxb240X3VfRjFuZF8=
+g6rwR13VlbI84/yzhAr/0VQSlcoMSupR9rgYMr5zMtY=
+com/Byte/flag_checker/MainActivity
+```
+
+三条信息：
+
+- `/proc/*/status` \+ `TracerPid` → 有反调试，命中就 `_exit`。
+
+- 一个 Base64 字符表 → 自己实现了 Base64（没调 `android.util.Base64`）。
+
+- 两个 Base64 常量 → 校验被拆成了两段。
+
+`readelf -sW` 里 dynsym 只有 14 个未定义符号加一个 `JNI_OnLoad`， `nativeCheck` 是运行时动态注册的（`GetEnv` \+ `RegisterNatives`）， 所以 IDA/r2 里看不到 `Java_..._nativeCheck` 这种导出名。
+
+#### 0x02 Java 层：状态机混淆
+
+
+```bash
+$ jadx -d out --no-res --deobf attachment.apk
+```
+
+`MainActivity.onCreate` 只做三件事：两处反调试检查、绑定控件、给按钮挂监听。 真正的校验在 `handleFlag`：
+
+```Java
+private boolean handleFlag(String str) {
+    char c = 0;
+    boolean z = false;
+    while (true) {
+        switch (c ^ (-559038737)) {
+            case -559038743: return z;
+            case -559038742: c = 6; break;
+            case -559038741:
+                Math.random();
+                z = nativeCheck(str) == 1;
+                c = 6;
+                break;
+            case -559038740:
+                c = str.endsWith("}") ? (char) 4 : (char) 5;
+                break;
+            case -559038739:
+                if (str.length() == 54) { c = 3; }
+                break;
+            case -559038738:
+                if (str.startsWith("ISCTF{")) { c = 2; }
+                break;
+            case -559038737:
+                if (System.currentTimeMillis() < 0) { z = true; }
+                if (str != null) { c = 1; }
+                break;
+            default: return false;
+        }
+    }
+}
+```
+
+把 `-559038737` 展开是 `0xDEADBEEF`，整体是 `switch (c ^ 0xDEADBEEF)` 的 状态机。把每个 case 反解回去就很清楚了：
+
+两个干扰项：
+
+- `Math.random();` —— 结果直接丢弃，编译后只剩一次 `Math.random()` 调用。
+
+- `if (System.currentTimeMillis() < 0) z = true;` —— 1970 年以来都是正数， 永远不会进。就算真进了，后面 `case 4` 也会把 `z` 覆盖掉。
+
+所以 Java 层实际约束只有四条：
+
+```Java
+str != null
+str.startsWith("ISCTF{")
+str.length() == 54
+str.endsWith("}")
+nativeCheck(str) == 1
+```
+
+也就是 flag 形状固定为 `ISCTF{` \+ **47 个字符** \+ `}`。
+
+#### 0x03 Java 层：反调试与签名校验
+
+`onCreate` 开头两条：
+
+```Java
+SignatureVerifier.verifyOrExit(this);
+if (DebugChecker.check_debuggable(this) == 1) {
+    System.exit(-1);
+}
+```
+
+`SignatureVerifier` 钉死了证书指纹：
+
+```Java
+private static final String EXPECTED_CERT_SHA256 =
+    "C0:EA:2C:DE:0F:ED:3A:D0:E2:3E:68:38:6C:B1:67:05:"
+  + "31:9D:DE:F8:B1:44:53:79:FD:D3:AC:BE:2D:47:35:A5";
+```
+
+走 `PackageManager.hasSigningCertificate`（API 28\+），失败就 `System.exit(-1)`。 `DebugChecker` 则是 `Debug.isDebuggerConnected() || Debug.waitingForDebugger()` 外加 `ApplicationInfo.FLAG_DEBUGGABLE`。
+
+#### 0x04 原生层：定位 nativeCheck
+
+`JNI_OnLoad` 在 ARM64 里位于 `0xc78`（`readelf` 里能看到，大小 220 字节）。 它用 `RegisterNatives` 把 `nativeCheck` 挂到 `0xd54`（`JNI_OnLoad+0xdc`， 即紧邻其后的那个函数），签名是 `(Ljava/lang/String;)I`。
+
+另外 `0xb58` 是个独立的静态函数（在 `.text` 里 `_init`/`_fini` 之后、 `JNI_OnLoad` 之前），就是那个扫 `/proc` 的反调试：
+
+
+```text
+0xb70  adrp x0, 0 ; 0xb74  add x0, x0, str._proc_self_status
+0xb88  bl fopen                      ; fopen("/proc/self/status", "r")
+0xb98  add x20, x20, str.TracerPid:__d
+0xbc0  bl sscanf                     ; sscanf(line, "TracerPid: %d", &pid)
+0xbe0  → 再对 /proc/thread-self/status 重复一遍
+0xc70  bl _exit                      ; 任一 pid > 0 就 _exit(-1)
+```
+
+`fopen` 的 mode 是 `0x7fc` 处的 `"r"`。这个函数和校验逻辑没有交集。
+
+`0xa18` 是自己实现的 Base64 编码器，字符表在 `0x7ad`。它按 3 字节一组 取 4 个 6\-bit 值查表，末组不足时用 `=`（`0x3d`）补齐 —— 就是标准 Base64。
+
+#### 0x05 原生层：两段式校验
+
+`nativeCheck` 一进来先取 Java 字符串（`GetStringUTFChars`，偏移 `0x548`）， 然后顺序很长，但拆开只有两段。
+
+**第一段**（从 `0xd54` 的函数入口往下）：
+
+
+```Assembly language
+0xd98  ldr x8, [x8, 0x548]       ; GetStringUTFChars
+0xda8  bl strlen ; 0xdac cmp x0, 0x1d   ; 至少 29 字节
+0xdc4  ldur x8, [x20, 0x15]      ; 从 str + 0x15 读 8 字节
+0xdc8  ldur q0, [x20, 6]         ; 从 str + 0x06 读 16 字节
+0xdd8  stur x8, [x21, 0xf] ; 0xddc str q0, [x21]
+0xdd4  strb wzr, [x21, 0x17]     ; 拼成 24 字节，末尾补 '\0'
+0xde0  bl __strlen_chk           ; 得 23
+0xdec  bl 0xa18                  ; 自实现 Base64
+0xdf8  add x1, x1, str.QzBOR3JAZHVJYXQxb240X3VfRjFuZF8=
+0xe00  bl strcmp
+```
+
+对应 `flag[6:29]`（23 个字符），Base64 后与常量比较：
+
+```text
+QzBOR3JAZHVJYXQxb240X3VfRjFuZF8=
+```
+
+**第二段**（`0xe7c` 起）：
+
+
+```Assembly language
+0xe84  cmp x0, 0x35              ; strlen(str) >= 53
+0xe98  ldur x8, [x20, 0x2d]      ; str + 0x2d 读 8 字节
+0xe9c  ldur q0, [x20, 0x1d]      ; str + 0x1d 读 16 字节
+        拼成 25 字节拷贝，写 '\0'，strlen 得 24
+0xec0  算 pad = 16 - (24 & 0xf) = 8，申请 32 字节输出缓冲
+0xef4  → 进加密循环（跳到 0x0x06 节）
+0x120c bl 0xa18                   ; 密文再 Base64
+0x1218 adr x1, str.g6rwR13VlbI84_yzhAr_0VQSlcoMSupR9rgYMr5zMtY ; 0x842
+0x1220 bl strcmp
+```
+
+对应 `flag[29:53]`（24 个字符），加密后 Base64 与常量比较：
+
+```text
+g6rwR13VlbI84/yzhAr/0VQSlcoMSupR9rgYMr5zMtY=
+```
+
+第一段的常量 Base64 解码出来就是可读 ASCII：
+
+```text
+$ echo QzBOR3JAZHVJYXQxb240X3VfRjFuZF8= | base64 -d
+C0NGr@duIat1on4_u_F1nd_
+```
+
+所以 flag 的前半截直接白给。
+
+#### 0x06 原生层：加密算法识别
+
+第二段的 32 字节密文对应 2 个 16 字节分组，核心循环在 `0xef4`。
+
+**常量**
+
+
+```text
+0xf00  mov  w25, 0x79b9
+0xf08  movk w25, 0x9e37, lsl 16     ; 0x9e3779b9
+```
+
+`0x9e3779b9` 是 TEA / XTEA / XXTEA 家族的黄金分割常数 δ，这一点非常明确。
+
+**轮数**
+
+
+```text
+0xfd4  mov  w12, -0x13              ; -19
+0xff0  ...
+0x1000 adds w12, w12, 1
+0x10c8 b.lo 0xff0                   ; 未进位则回跳
+```
+
+从 \-19 加到 0 需要 19 次，即 **19 轮**。同时 `6 + 52 / n` 当 `n = 4` 时 正好是 `6 + 13 = 19` —— 与 XXTEA 的轮数公式吻合。
+
+**分组**
+
+
+```text
+0xf60  umov w8,  v0.b[0xe]          ; 按 b14,b6,b2,b10,b15,b7,b3,b11,...
+0xf90  ubfiz w8, w8, 0x10, 8        ; 字节重排成 4 个 32-bit 字
+0xf20  stp  x22, x22, [x29, -0x20]  ; pad 字节铺满 16 字节缓冲
+```
+
+`v0.b[]` 的取字节顺序是把 16 个字节拼成 `v3 v2 v1 v0` 四个小端字， 是编译器把 `uint32_t v[4]` 向量化后的结果。**分组大小 16 字节，字长 32 位， 小端**。
+
+**MX 函数**
+
+`0x1004`–`0x1024` 这一段是标准的 XXTEA 混合函数：
+
+
+```Assembly language
+0x1004  lsr  w16, w8, 5             ; z >> 5
+0x1008  eor  w16, w16, w10, lsl 2   ; ^ (y << 2)
+0x100c  eor  w17, w17, w10, lsr 3   ; (y << 4) ^ (y >> 3)
+0x1014  add  w16, w16, w17          ; 前半相加
+0x1018  eor  w15, w15, w8           ; k ^ z
+0x101c  add  w15, w15, w2           ; + (s ^ y)
+0x1024  eor  w15, w15, w16          ; 异或
+```
+
+即：
+
+$MX(z,y,s,k) = \left((z \gg 5 \oplus y \ll 2) + (z \ll 4 \oplus y \gg 3)\right) \oplus \left((s \oplus y) + (k \oplus z)\right)$
+
+**每个分组的更新顺序**
+
+一轮里 4 个子步骤依次是 `0x102c`（`add w11`）、`0x1064`（`add w10`）、 `0x10a0`（`add w9`）、`0x10c4`（`add w8`），也就是从 `v3` 更新到 `v0`：
+
+
+```text
+v3 += MX(v0, v2, s, k[e])
+v2 += MX(v3, v1, s, k[e^1])
+v1 += MX(v2, v0, s, k[e^2])
+v0 += MX(v1, v3, s, k[e^3])
+```
+
+和 XXTEA 的 `p = n-1, n-2, ..., 0` 顺序一致，其中 `e = (s >> 2) & 3`。
+
+**结论：这就是 XXTEA，n = 4，rounds = 19。**
+
+#### 0x07 原生层：两个非标准包装
+
+XXTEA 本身没问题，但外面套了两层。
+
+**其一：分组前置 XOR**
+
+```Assembly language
+0xf18  mov  v0.16b, v2.16b          ; v2 是 pad 字节复制 16 份
+0xf58  ldr  q1, [x24]               ; x24 指向 16 字节 pad
+0xf5c  eor  v0.16b, v1.16b, v0.16b  ; v0 = 输入 XOR q1
+```
+
+`0xefc` 里 `ldp x1, x24, [sp, 0x30]` 把 `x24` 初始化为 **Base64 常量 ****`QzBOR3JAZHVJYXQxb240X3VfRjFuZF8=`** 的首地址。
+
+也就是说第一组在进 XXTEA 之前，先和自己的输入异或了一个 16 字节 pad：
+
+```text
+pad = "QzBOR3JAZHVJYXQx"     # 正好是那个 Base64 常量的前 16 个字符
+```
+
+**其二：CBC 式链接**
+
+
+```Assembly language
+0x10d0  add x24, x0, x28            ; x24 = out + 当前分组偏移
+0x10d4  add x28, x28, 0x10
+0x1148  b.lo 0xf18                  ; 回到下一组
+```
+
+`x24` 在每组结束时被**重新赋值**成 `out + offset`，而 `out` 正是密文输出缓冲。 所以第 2 组的前置 XOR pad 不是常量，而是**第 1 组的密文**——这构成了标准的 CBC 链接。
+
+完整流程：
+
+
+```text
+IV   = "QzBOR3JAZHVJYXQx"
+C[0] = XXTEA_19( P[0] ^ IV   )
+C[1] = XXTEA_19( P[1] ^ C[0] )
+```
+
+**填充**：`pad = 16 - (len & 0xf)`，用 pad 值填满（`stp x22, x22` 把低字节复制 16 份）。24 字节 → pad = 8 → 32 字节。注意填充值是**写死在栈上的**， 不是 PKCS\#7 那种逐字节递增。
+
+**key**：`0xf0c` 的 `sub x23, x29, 0x30` 给出 key 数组基址， `0xef8` 的 `ldr q0, [x21]` 先把 16 字节 key 读进 `q0`，`0xf10` 再 `stur q0, [x29, -0x30]` 存到那个位置。key 取的是 `flag[6:22]` 这 16 字节， 也就是第一段明文的前 16 个字符 `C0NGr@duIat1on4_`。
+
+#### 0x08 求解
+
+两段都拿到了，直接解就行。
+
+第一段：
+
+```python
+base64.b64decode("QzBOR3JAZHVJYXQxb240X3VfRjFuZF8=")# b'C0NGr@duIat1on4_u_F1nd_'
+```
+
+第二段解密（XXTEA\-19 逆 \+ CBC）：
+
+```text
+明文: b'tH4_f1Ag_fR0m_Th3_n@t1ve\x08\x08\x08\x08\x08\x08\x08\x08'
+pad = 0x08，去掉 8 字节 → tH4_f1Ag_fR0m_Th3_n@t1ve
+```
+
+#### 0x09 exp
+
+```python
+#!/usr/bin/env python3
+"""BlueShark checker (com.Byte.flag_checker) 一键求解。"""
+import base64, struct
+
+DELTA, M32, ROUNDS = 0x9E3779B9, 0xFFFFFFFF, 19
+IV  = b"QzBOR3JAZHVJYXQx"                    # CBC 的 IV，也是首组 XOR pad
+CT1 = "QzBOR3JAZHVJYXQxb240X3VfRjFuZF8="     # flag[6:29] 的 base64 目标
+CT2 = "g6rwR13VlbI84/yzhAr/0VQSlcoMSupR9rgYMr5zMtY="   # flag[29:53] 密文的 base64
+
+
+def mx(z, y, s, k):
+    return ((((z >> 5) ^ ((y << 2) & M32)) + (((z << 4) & M32) ^ (y >> 3))) & M32) \
+           ^ (((s ^ y) + (k ^ z)) & M32)
+
+
+def dec_block(b16, iv, kw):
+    """XXTEA-19 解密一个 16 字节分组，再异或掉前置 pad。"""
+    v = [int.from_bytes(b16[4 * i:4 * i + 4], "little") for i in range(4)]
+    s = (DELTA * ROUNDS) & M32
+    for _ in range(ROUNDS):
+        e = (s >> 2) & 3
+        y = v[0]; v[3] = (v[3] - mx(v[2], y, s, kw[3 ^ e])) & M32
+        y = v[3]; v[2] = (v[2] - mx(v[1], y, s, kw[2 ^ e])) & M32
+        y = v[2]; v[1] = (v[1] - mx(v[0], y, s, kw[1 ^ e])) & M32
+        y = v[1]; v[0] = (v[0] - mx(v[3], y, s, kw[0 ^ e])) & M32
+        s = (s - DELTA) & M32
+    st = b"".join(x.to_bytes(4, "little") for x in v)
+    return bytes(a ^ b for a, b in zip(st, iv))
+
+
+def enc_block(b16, iv, kw):
+    """XXTEA-19 加密一个 16 字节分组（自检用）。"""
+    st = bytes(a ^ b for a, b in zip(b16, iv))
+    v = [int.from_bytes(st[4 * i:4 * i + 4], "little") for i in range(4)]
+    s = 0
+    for _ in range(ROUNDS):
+        s = (s + DELTA) & M32
+        e = (s >> 2) & 3
+        z = v[3]
+        for p in range(3):
+            y = v[p + 1]
+            v[p] = (v[p] + mx(z, y, s, kw[(p & 3) ^ e])) & M32
+            z = v[p]
+        y = v[0]
+        v[3] = (v[3] + mx(z, y, s, kw[3 ^ e])) & M32
+    return b"".join(x.to_bytes(4, "little") for x in v)
+
+
+def cbc_decrypt(data, kw):
+    out, prev = b"", IV
+    for i in range(0, len(data), 16):
+        blk = data[i:i + 16]
+        out += dec_block(blk, prev, kw)
+        prev = blk
+    return out
+
+
+def cbc_encrypt(data, kw):
+    pad = 16 - (len(data) % 16)
+    data = data + bytes([pad]) * pad
+    out, prev = b"", IV
+    for i in range(0, len(data), 16):
+        prev = enc_block(data[i:i + 16], prev, kw)
+        out += prev
+    return out
+
+
+def main():
+    # 1) 第一段：直接 base64 解码
+    chunk1 = base64.b64decode(CT1).decode()
+
+    # 2) key = chunk1 前 16 字节，按 4 个小端字取
+    kw = list(struct.unpack("<4I", chunk1[:16].encode().ljust(16, b"\0")))
+
+    # 3) 第二段：XXTEA-19 + CBC 解密，去 padding
+    pt = cbc_decrypt(base64.b64decode(CT2), kw)
+    pad = pt[-1]
+    chunk2 = pt[:-pad].decode()
+
+    flag = f"ISCTF{{{chunk1}{chunk2}}}"
+    print(f"[1] chunk1 : {chunk1}")
+    print(f"[2] key    : {chunk1[:16]}")
+    print(f"[3] chunk2 : {chunk2}   (pad=0x{pad:02x})")
+    print(f"[4] flag   : {flag}")
+    print(f"[5] length : {len(flag)}")
+
+    # 自校验：两个常量都要能复现
+    assert len(flag) == 54 and flag.startswith("ISCTF{") and flag.endswith("}")
+    assert base64.b64encode(chunk1.encode()).decode() == CT1
+    assert base64.b64encode(cbc_encrypt(chunk2.encode(), kw)).decode() == CT2
+    print("[*] 两段常量全部复现，flag 正确")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+输出：
+
+```text
+[1] chunk1 : C0NGr@duIat1on4_u_F1nd_
+[2] key    : C0NGr@duIat1on4_
+[3] chunk2 : tH4_f1Ag_fR0m_Th3_n@t1ve   (pad=0x08)
+[4] flag   : ISCTF{C0NGr@duIat1on4_u_F1nd_tH4_f1Ag_fR0m_Th3_n@t1ve}
+[5] length : 54
+[*] 两段常量全部复现，flag 正确
+```
+
+#### 0x0A 小结
+
+```text
+ISCTF{C0NGr@duIat1on4_u_F1nd_tH4_f1Ag_fR0m_Th3_n@t1ve}
+```
+
 ### 蓝鲨checkcheck
 
 > 蓝鲨身份核验客户端上线了。输入你的专属蓝鲨 ID，通过客户端中的多层校验完成身份验证。

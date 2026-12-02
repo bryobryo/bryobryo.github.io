@@ -1069,6 +1069,7 @@ css_prefix: true
 inject:
   head:
     - <link rel="stylesheet" href="/css/transpancy.css">
+    - <script src="/js/toc-layout-sync.js" defer></script>
         # ------------------------------------------------------------
     # 1. Self-hosted WOFF2 fonts (no third-party font CDN)
     - |
