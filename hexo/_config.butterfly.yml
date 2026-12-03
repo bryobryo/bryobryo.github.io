@@ -227,7 +227,7 @@ post_edit:
   enable: false
   # url: https://github.com/user-name/repo-name/edit/branch-name/subdirectory-name/
   # For example: https://github.com/jerryc127/butterfly.js.org/edit/main/source/
-  url: https://rekjorekjo.github.io/
+  url: https://bryobryo.github.io/
 
 # Related Articles
 related_post:
@@ -292,7 +292,7 @@ aside:
       enable: true
       icon: fab fa-github
       text: About Me
-      link: https://github.com/rekjorekjo
+      link: https://github.com/bryobryo
   card_announcement:
     enable: true
     content: Welcome!This is Rekjo.Glad to see you.

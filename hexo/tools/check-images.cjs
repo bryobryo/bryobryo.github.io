@@ -6,7 +6,7 @@ process.on('uncaughtException', error => {
   process.exitCode = 1;
 });
 const root = path.resolve(__dirname, '../public-butterfly-restored');
-const origin = 'https://rekjorekjo.github.io';
+const origin = 'https://bryobryo.github.io';
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 const unescape = text => text.replace(/&(?:amp|quot|apos|lt|gt|#\d+|#x[\da-f]+);/gi, entity => {
   const named = { '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>' };

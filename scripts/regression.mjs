@@ -88,7 +88,7 @@ try {
       ['empty-root', 'https://review.invalid', '/', 'empty'],
       ['empty-dotted', 'https://reviewer.github.io', '/ctf.notes/', 'empty']
     ]) {
-        const profile = optional ? { ...author, signature: 'QA signature', bio: 'QA bio', tags: ['QA'], showContacts: true, email: 'qa@example.invalid', github: 'https://github.com/rekjorekjo', showBlogInfo: true, blogParagraphs: ['QA introduction'] } : author;
+        const profile = optional ? { ...author, signature: 'QA signature', bio: 'QA bio', tags: ['QA'], showContacts: true, email: 'qa@example.invalid', github: 'https://github.com/bryobryo', showBlogInfo: true, blogParagraphs: ['QA introduction'] } : author;
         await fs.writeFile(path.join(temp, 'src/config.ts'), `export const site = ${JSON.stringify(siteConfig)};\nexport const author = ${JSON.stringify(profile)};\nexport const postDisplay = ${JSON.stringify({...postDisplay, showDescriptions: optional})};\n`);
         if (mode) for (const name of await fs.readdir(content)) {
           if (!name.endsWith('.md')) continue;
@@ -166,7 +166,7 @@ try {
             await page.goto(origin + base + 'about/');
             assert.equal(await page.locator('.profile-panel').count(), 1);
             assert.equal(await page.locator('.profile-avatar').count(), 1);
-            assert.equal(await page.locator('.profile-id').textContent(), '@rekjorekjo');
+            assert.equal(await page.locator('.profile-id').textContent(), '@bryobryo');
             assert.equal(await page.locator('.profile-signature').count(), optional ? 1 : 0);
             assert.equal(await page.locator('.profile-bio').count(), optional ? 1 : 0);
             assert.equal(await page.locator('.profile-interests span').count(), optional ? 1 : 0);

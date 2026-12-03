@@ -12,7 +12,7 @@ env:
   TZ: Asia/Shanghai
 jobs:
   build:
-    if: github.repository == 'rekjorekjo/rekjorekjo.github.io'
+    if: github.repository == 'bryobryo/bryobryo.github.io'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -34,7 +34,7 @@ jobs:
         with:
           path: hexo/public-butterfly-restored
   deploy:
-    if: github.repository == 'rekjorekjo/rekjorekjo.github.io'
+    if: github.repository == 'bryobryo/bryobryo.github.io'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35

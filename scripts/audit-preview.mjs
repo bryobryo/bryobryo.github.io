@@ -69,7 +69,7 @@ try {
     await page.setViewportSize({width:1280,height:720});
     assert.equal(await page.locator('.katex-error').count(), 0, `${file}: math rendering error`);
     const canonical = await page.locator('link[rel=canonical]').getAttribute('href').catch(() => null);
-    if (canonical) assert.equal(canonical, new URL(base + route, 'https://rekjorekjo.github.io').href);
+    if (canonical) assert.equal(canonical, new URL(base + route, 'https://bryobryo.github.io').href);
     for (const value of await page.locator('[href],[src]').evaluateAll(els => els.flatMap(el => [el.getAttribute('href'),el.getAttribute('src')]).filter(v => v?.startsWith('/')))) {
       assert(value.startsWith(base), `${file}: escapes preview: ${value}`);
       links.add(value.split('#')[0]);

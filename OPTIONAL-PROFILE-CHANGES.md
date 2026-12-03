@@ -17,7 +17,7 @@
 ```ts
 export const author = {
   name: site.name,
-  id: 'rekjorekjo',
+  id: 'bryobryo',
   avatar: '/images/headimage.jpg',
   signature: '',
   bio: '',
@@ -37,4 +37,4 @@ export const author = {
 
 此 code-only 包不包含真实文章或头像，无法独立完成文章与图片的真实构建验收。请在完整源码仓库的独立分支上应用补丁并运行 `npm ci`、`npm run check`、`npm run build`、`npm test`。在首页、归档、分类、标签和文章页检查摘要消失及 SEO meta；在关于页检查空字段和隐藏区块。
 
-主站 `https://rekjorekjo.github.io/` 已迁移为 Astro，独立预览站位于 `/astro-preview/`。本次修改在包含 46 篇正式文章和头像的完整主站源码上验收，再通过主站现有 GitHub Actions 发布；纯源码包继续排除文章及图片。
+主站 `https://bryobryo.github.io/` 已迁移为 Astro，独立预览站位于 `/astro-preview/`。本次修改在包含 46 篇正式文章和头像的完整主站源码上验收，再通过主站现有 GitHub Actions 发布；纯源码包继续排除文章及图片。
