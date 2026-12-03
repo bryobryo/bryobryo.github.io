@@ -127,6 +127,31 @@ But……换了个格式就秒了？？？一句话的事儿（bushi）
 
 宝藏链接先存着——[WIZ CTF安全系列挑战 - Super_Snow_Sword - 博客园](https://www.cnblogs.com/handsomesnowsword/p/18887276)
 
+### ez_osint
+
+![SUSCTF 原稿截图 59](/images/wp-drafts/SUSCTF2025-wp-Rekjo/image58.png)首先解压zip得到任务：
+
+肉眼查看flower.jpg 未得到有用信息
+
+开大招：查看EXIF信息 [EXIF / File Metadata Viewer](https://exif.tools/)
+
+找到经纬度信息：32º 3' 29.39" N, 118º 47' 23.40" E
+
+定位在南京市东南大学牌区内，接着就去校园里找找找！
+
+和石碑确认过眼神，在网上搜到其正式名称，随后python计算md5：
+
+```python
+import hashlib
+
+test_strings = ['“功不唐捐”海纳百川泰山石']
+for s in test_strings:
+    md5 = hashlib.md5(s.encode()).hexdigest()
+    print(f"{s}: {md5}")
+```
+
+得到flag！
+
 ## Crypto
 
 ### SUSBank
@@ -1207,30 +1232,3 @@ print(obj)
 ``` text
 susctf{1m_P1ckl3d_uWu}
 ```
-
-## OSINT
-
-### ez_osint
-
-![SUSCTF 原稿截图 59](/images/wp-drafts/SUSCTF2025-wp-Rekjo/image58.png)首先解压zip得到任务：
-
-肉眼查看flower.jpg 未得到有用信息
-
-开大招：查看EXIF信息 [EXIF / File Metadata Viewer](https://exif.tools/)
-
-找到经纬度信息：32º 3' 29.39" N, 118º 47' 23.40" E
-
-定位在南京市东南大学牌区内，接着就去校园里找找找！
-
-和石碑确认过眼神，在网上搜到其正式名称，随后python计算md5：
-
-```python
-import hashlib
-
-test_strings = ['“功不唐捐”海纳百川泰山石']
-for s in test_strings:
-    md5 = hashlib.md5(s.encode()).hexdigest()
-    print(f"{s}: {md5}")
-```
-
-得到flag！

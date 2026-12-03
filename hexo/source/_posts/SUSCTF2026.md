@@ -1008,10 +1008,6 @@ print("vault balance:", token.functions.balanceOf(VAULT).call())
 susctf{HOw_4B0Ut_tRAn5f3r(addrEss,U1nTZS6)_aND_w0rKmyDlreFuIowner(uint256,uint256)0}
 ```
 
-```text
-susctf{85a1fa0c58991d4d1f4ed3c8941d4fbe}
-```
-
 ## pwn
 
 ### sandbox
