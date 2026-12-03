@@ -1,6 +1,6 @@
 // Site identity and optional presentation settings.
 export const site = {
-  name: 'Rekjo', title: 'Rekjo / field notes',
+  name: 'bryobryo', title: 'bryobryo / field notes',
   description: '关于密码学、安全研究与构建事物的个人笔记。',
 };
 
@@ -20,7 +20,7 @@ export const author = {
   tags: [] as string[], // e.g. ['CTF', 'Cryptography']
   showContacts: false,
   email: '',
-  github: '', // Complete URL, e.g. 'https://github.com/bryobryo'
+  github: 'https://github.com/bryobryo', // Complete URL, e.g. 'https://github.com/bryobryo'
   x: '', // Complete URL, e.g. 'https://x.com/yourname'
   showBlogInfo: false,
   blogParagraphs: [] as string[], // Free-form introduction, opt-in through showBlogInfo.

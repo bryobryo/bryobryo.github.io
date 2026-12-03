@@ -1,4 +1,4 @@
-# Rekjo 博客
+# bryobryo 博客
 
 主站：https://bryobryo.github.io/
 仓库：https://github.com/bryobryo/bryobryo.github.io

