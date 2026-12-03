@@ -112,7 +112,6 @@ SYC{北京市_天坛公园}
 
 ![GeekChallenge 原稿截图 4](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image4.png)大概率是图片修改了宽度高度，检查一下果然如此：
 
-
 ```python
 import struct
 import zlib
@@ -152,14 +151,7 @@ def fix_png_crc(png_file):
 fix_png_crc('wow.png')
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1074.0/793.6768000000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image5.png" alt="GeekChallenge 原稿截图 5" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-8.356449375866852%" /></span>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image6.png" alt="GeekChallenge 原稿截图 6">
-</details>
-
 改一改就好啦
-
 
 ![GeekChallenge 原稿截图 7](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image7.jpeg)得到：
 
@@ -198,7 +190,6 @@ SYC{0.99%}
 
 docx的本质是压缩包，把后缀改成.zip解压
 
-
 Word XML 中的隐藏文字片段：
 
 ```xml
@@ -219,11 +210,6 @@ Word XML 中的隐藏文字片段：
 <w:p w14:paraId="27A4E657" w14:textId="77777777" w:rsidR="001C2046" w:rsidRDefault="001C2046">
   <w:pPr>
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image8.png" alt="GeekChallenge 原稿截图 8">
-</details>
 
 在word/document.xml里面看到了SYC
 
@@ -313,7 +299,6 @@ bmp是一种图像文件,能储存高质量的数字图像
 
 尝试LSB，也失败了
 
-
 ```python
 from PIL import Image
 import numpy as np
@@ -329,11 +314,6 @@ plt.imsave('freq_domain.png', magnitude_spectrum, cmap='gray')
 print("生成频域图像: freq_domain.png - 检查是否有异常模式")
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image10.png" alt="GeekChallenge 原稿截图 10">
-</details>
-
 考虑**频域水印（需用傅里叶变换）**
 
 ![GeekChallenge 原稿截图 11](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image11.png)得到……
@@ -345,7 +325,6 @@ print("生成频域图像: freq_domain.png - 检查是否有异常模式")
 #### CRDT
 
 **你找到了一份协同编辑器的操作日志。请还原收敛后的最终文档**
-
 
 ```python
 import json
@@ -389,11 +368,6 @@ dfs('HEAD')
 final_text = ''.join(document_chars)
 print('Final document:', final_text)
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image12.png" alt="GeekChallenge 原稿截图 12">
-</details>
 
 ![GeekChallenge 原稿截图 13](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image13.png)附件的话直接点开，
 
@@ -487,13 +461,7 @@ for char, count in rare_chars:
     print(f"稀有字符 U+{ord(char):04X} : {count} 次")
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image25.png" alt="GeekChallenge 原稿截图 25">
-</details>
-
 于是考虑新学的一个技能：词频分析
-
 
 ```python
 from PIL import Image
@@ -521,11 +489,6 @@ img.save('rare_as_black.png')
 img.show()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image26.png" alt="GeekChallenge 原稿截图 26">
-</details>
-
 可见词频差异巨大，思路应该没有问题。接下来就自然想到，多的是“黑”少的是“白”之类的，看能不能拼出一个二维码
 
 ![GeekChallenge 原稿截图 27](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image27.png)
@@ -533,7 +496,6 @@ img.show()
 如果你注意力不错，应该能注意到：
 
 已经隐约出现了<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1200.0/129.336;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image27.png" alt="GeekChallenge 原稿截图 28" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-728.5488958990535%" /></span>SYC！
-
 
 ```python
 from PIL import Image
@@ -564,11 +526,6 @@ img = Image.fromarray(img_array, mode='L')
 img.save('black_threshold_2000.png')
 img.show()
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image28.png" alt="GeekChallenge 原稿截图 29">
-</details>
 
 那为什么看的不够清楚呢？是因为只取了词频最高10位和最低10位进行分析啦，所以最后微调就行
 
@@ -637,7 +594,6 @@ vBzX30Koxl3HpDaYaFJKhyB/1ckuVCnc4wZhrwUWeNuZkAxr+Qn5UaYbpvymmCrk
 [tea 加密解密算法（面向ctf-reverse使用，光速学会tea逆向套路）\_tea加密-CSDN博客](https://blog.csdn.net/liKeQing1027520/article/details/141287289)
 
 ![GeekChallenge 原稿截图 35](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image34.png)
-
 
 ```python
 import base64
@@ -722,15 +678,7 @@ if __name__ == '__main__':
     main()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image35.png" alt="GeekChallenge 原稿截图 36">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image36.png" alt="GeekChallenge 原稿截图 37">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image37.png" alt="GeekChallenge 原稿截图 38">
-</details>
-
 最后仿照blog的原理,写一个解密程序即可。注意溢出问题！（还是python吧，C++写太痛苦了）
-
 
 ``` text
 SYC{St4nd4rd_Funct10n_N0t_4lw4ys_St4nd4rd}
@@ -820,11 +768,6 @@ flag = base64.b64decode(base85_decoded).decode()
 print(f"Flag: {flag}")
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image46.png" alt="GeekChallenge 原稿截图 47">
-</details>
-
 3c41413b58414d3f2c5f403b545b7240374537373968383b733e276070743d3e336336415375484641534f74503c476b665f4134266750416c315d53
 
 ``` text
@@ -879,7 +822,6 @@ SYC{Ohjhhh_y0u_g3t_Ezzzzz3_Ru3t!@}
 
 ![GeekChallenge 原稿截图 59](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image58.png)encrypt的加密逻辑是：
 
-
 ```python
 def ror8(value, shift):
     return ((value >> shift) | (value << (8 - shift))) & 0xFF
@@ -904,11 +846,6 @@ key = 'GEEK2025'
 flag = decrypt(cipher, key)
 print('Flag:', flag.decode())
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image59.png" alt="GeekChallenge 原稿截图 60">
-</details>
 
 那么，点击KEY,密钥是GEEK2025；点击CIPHER,即可找出密钥流（由位置唯一确定）。
 
@@ -945,7 +882,6 @@ print('Flag:', flag.decode())
 ![GeekChallenge 原稿截图 69](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image67.png)有点复杂，丢给AI了。这个函数在 PE 文件中查找名为.miao的section，然后返回虚拟地址和大小。
 
 异或0x03，这个很简单。
-
 
 ```python
 import ida_bytes
@@ -1008,19 +944,9 @@ if __name__ == '__main__':
         print('解密失败')
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<span class="wp-docx-crop" style="display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:856.0/608.6456400000001;margin:1rem 0"><img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image68.png" alt="GeekChallenge 原稿截图 70" style="position:absolute;max-width:none;width:100.0%;left:-0.0%;top:-0.0%" /></span>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image69.png" alt="GeekChallenge 原稿截图 71">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image70.png" alt="GeekChallenge 原稿截图 72">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image71.png" alt="GeekChallenge 原稿截图 73">
-</details>
-
-
 接下来是首次尝试一款重要工具，IDAPython.
 
 脚本比较复杂，确实写不了
-
 
 XOR 解密循环片段：
 
@@ -1032,11 +958,6 @@ for ea in range(start_ea, end_ea):
     ida_bytes.patch_byte(ea, decrypted_byte)
     patched_count += 1
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image72.png" alt="GeekChallenge 原稿截图 74">
-</details>
 
 ……
 
@@ -1051,7 +972,6 @@ encodee就不贴了，看看便知是base64编码。字符表标准。
 enc0de函数是base58编码，也不再赘述。字符表标准。
 
 ![GeekChallenge 原稿截图 75](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image73.png)![GeekChallenge 原稿截图 76](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image74.png)然而别忘了，encode还没看呢，点进去。
-
 
 ```python
 import base64
@@ -1107,16 +1027,7 @@ flag = flag_bytes.decode('ascii')
 print(f'Flag: {flag}')
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image75.png" alt="GeekChallenge 原稿截图 77">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image76.png" alt="GeekChallenge 原稿截图 78">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image77.png" alt="GeekChallenge 原稿截图 79">
-</details>
-
-
 分析可知encode是RC4流密码，getbyte函数生成密钥流。
-
 
 逆向吧!
 
@@ -1204,7 +1115,6 @@ Samsara：没救了烧了吧**
 
 ![GeekChallenge 原稿截图 99](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image97.png)点击result看看数组
 
-
 ```python
 def rc4_decrypt(ciphertext, key):
     S = list(range(256))
@@ -1234,11 +1144,6 @@ flag = rc4_decrypt(encrypted_flag, key)
 print('Flag:', flag.decode())
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image98.png" alt="GeekChallenge 原稿截图 100">
-</details>
-
 得到**SYC{50_y0u_pl@y_Gensh1n_too}**
 
 ### Week 3
@@ -1266,7 +1171,6 @@ print('Flag:', flag.decode())
 
 ![GeekChallenge 原稿截图 105](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image103.png)当然，AI是直接在密钥后面看到了密文，这也是很常见的密钥后面放密文的布局。
 
-
 ```python
 key = b'geek2025'
 so_path = 'geek_release_linux/lib/libattr.so'
@@ -1287,11 +1191,6 @@ end = pt.find(b'}')
 print(pt[:end+1].decode(errors='replace'))
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image104.png" alt="GeekChallenge 原稿截图 106">
-</details>
-
 最后混了dw和db，也不晓得怎么写这个脚本了，AI给了一个自动提取数据的。
 
 好长啊**SYC{An@Iyz1ng_Th3_proc3ss3s_B3Tween_File3_1s_contr@ry_To_n0rm@l_pr@ctic3_1n_Re_eng1neer1ng}**
@@ -1306,7 +1205,6 @@ print(pt[:end+1].decode(errors='replace'))
 **附件：obfuscat3**
 
 打开IDA，发现start函数伪代码标红可能有问题，于是找到了main：
-
 
 ```python
 def rc4_variant_decrypt(key, data):
@@ -1346,12 +1244,6 @@ plain = rc4_variant_decrypt(key, cipher_bytes)
 print(plain)
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image105.png" alt="GeekChallenge 原稿截图 107">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image109.png" alt="GeekChallenge 原稿截图 111">
-</details>
-
 很快发现密文是![GeekChallenge 原稿截图 108](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image106.png)cipher，打开并且喂给ai提取出来就是了
 
 密钥是53 61 6D 73 61 72 61
@@ -1359,7 +1251,6 @@ print(plain)
 可见加密函数是obf_encode，打开看看
 
 ![GeekChallenge 原稿截图 109](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image107.png)![GeekChallenge 原稿截图 110](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image108.png)
-
 
 ![GeekChallenge 原稿截图 112](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image110.png)AI识别出是RC4，但是最后一步改了一点
 
@@ -1562,17 +1453,7 @@ if __name__ == '__main__':
     exploit(args.host, args.port)
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image111.png" alt="GeekChallenge 原稿截图 113">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image112.png" alt="GeekChallenge 原稿截图 114">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image113.png" alt="GeekChallenge 原稿截图 115">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image114.png" alt="GeekChallenge 原稿截图 116">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image115.png" alt="GeekChallenge 原稿截图 117">
-</details>
-
 如果 $\mathbf{A}_{\mathbf{i}}\mathbf{= 0}$：$\mathbf{p}_{\mathbf{i}}$ 和 $\mathbf{q}_{\mathbf{i}}$ 至少一个为 0
-
 
 ``` text
 SYC{hahaha_th1_factor_is_N0t_ha16}
@@ -1593,7 +1474,6 @@ SYC{hahaha_th1_factor_is_N0t_ha16}
 ``` text
 SYC{y0u_sh0u1d_learn_a_l0t_a0bout_LLL}
 ```
-
 
 原图的 `n`、`c_inner` 和 `p_m` 长整数在右侧被截断，需要从题目数据补齐。
 
@@ -1626,18 +1506,11 @@ flag = long_to_bytes(m_flag)
 print('\n[+] FLAG =', flag.decode())
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image119.png" alt="GeekChallenge 原稿截图 121">
-</details>
-
-
 #### ez_lwe
 
 **Alice说bob的音响放的摇滚乐全身噪音,bob不服气,表示我的noise维持在同一水平,这是一种和谐和美妙**
 
 ![GeekChallenge 原稿截图 122](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image120.png)![GeekChallenge 原稿截图 123](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image121.png)**附件:lwe.py**
-
 
 截图中的 `b_val`、`A_val` 和 `CC` 数据横向截断，下列位置需填入题目完整数据。代码使用 Python 调用 SageMath。
 
@@ -1713,18 +1586,9 @@ else:
     print('未找到解。')
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image122.png" alt="GeekChallenge 原稿截图 124">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image123.png" alt="GeekChallenge 原稿截图 125">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image124.png" alt="GeekChallenge 原稿截图 126">
-</details>
-
-
 ``` text
 SYC{fuck_It_to0_n0s1y_I_wanna_to_slee_121p1p_s1hit1}
 ```
-
 
 **批评一下，flag怎么还骂人呢**
 
@@ -1811,7 +1675,6 @@ $$\mathbf{seed}^{\mathbf{4}}\mathbf{\equiv n \times}\mathbf{a}^{\mathbf{- (24 + 
 利用$\mathbf{Hensel}$定理的牛顿迭代法求解$\mathbf{seed}$，
 
 $$\mathbf{x}_{\mathbf{n + 1}}\mathbf{\  \equiv \ }\mathbf{x}_{\mathbf{n}}\mathbf{- \ f(}\mathbf{x}_{\mathbf{n}}\mathbf{)/f'(}\mathbf{x}_{\mathbf{n}}\mathbf{)\  \equiv \ (}\mathbf{x}_{\mathbf{n}}\mathbf{\  + \ a/}\mathbf{x}_{\mathbf{n}}\mathbf{)/}2\mathbf{\ (mod\ }pᵏ⁺¹\mathbf{)}$$
-
 
 原图的 `n`、`c`、`a` 在右侧被截断，需从题目数据补齐。
 
@@ -1948,16 +1811,7 @@ if __name__ == '__main__':
     solve()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image125.png" alt="GeekChallenge 原稿截图 127">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image126.png" alt="GeekChallenge 原稿截图 128">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image127.png" alt="GeekChallenge 原稿截图 129">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image128.png" alt="GeekChallenge 原稿截图 130">
-</details>
-
 再进行正向验证是否得到$\mathbf{n}$
-
 
 ``` text
 SYC{ras3_t0_h1gh3r_power5}
@@ -1972,7 +1826,6 @@ SYC{ras3_t0_h1gh3r_power5}
 附件加密不知<span class="mark">何意味</span>？不过后来给了密码crypto
 
 ![GeekChallenge 原稿截图 131](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image129.png)![GeekChallenge 原稿截图 132](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image130.png)![GeekChallenge 原稿截图 133](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image131.png)
-
 
 以下是原稿在 SageMath 环境中的脚本主体；先填入 `data.txt` 的题目参数。
 
@@ -2047,18 +1900,9 @@ def solve():
 solve()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image132.png" alt="GeekChallenge 原稿截图 134">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image133.png" alt="GeekChallenge 原稿截图 135">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image134.png" alt="GeekChallenge 原稿截图 136">
-</details>
-
-
 ``` text
 SYC{when_meet_LLL_W1th_Lc0}
 ```
-
 
 ### Week 4
 
@@ -2083,7 +1927,6 @@ $$C' = S\left( M \oplus K_{1} \right) \oplus K_{2}$$
 由于 S 盒是逐字节操作的，上述公式可以拆解为 16 个独立的字节方程。对于第$i$个字节：
 
 $$C_{i}' = S(M_{i} \oplus K_{1,i}) \oplus K_{2,i}'$$
-
 
 ```python
 from pwn import *
@@ -2222,18 +2065,7 @@ if __name__ == '__main__':
     solve()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image135.png" alt="GeekChallenge 原稿截图 137">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image136.png" alt="GeekChallenge 原稿截图 138">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image137.png" alt="GeekChallenge 原稿截图 139">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image138.png" alt="GeekChallenge 原稿截图 140">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image140.png" alt="GeekChallenge 原稿截图 142">
-</details>
-
-
 ![GeekChallenge 原稿截图 141](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image139.png)
-
 
 ``` text
 SYC{this_is_new_gys_flag_oioioio}
@@ -2246,7 +2078,6 @@ SYC{this_is_new_gys_flag_oioioio}
 **附件：server.py**
 
 ![GeekChallenge 原稿截图 143](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image141.png)
-
 
 ```python
 from sage.all import *
@@ -2485,20 +2316,7 @@ if __name__ == '__main__':
     solve()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image142.png" alt="GeekChallenge 原稿截图 144">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image145.png" alt="GeekChallenge 原稿截图 147">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image146.png" alt="GeekChallenge 原稿截图 148">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image147.png" alt="GeekChallenge 原稿截图 149">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image148.png" alt="GeekChallenge 原稿截图 150">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image149.png" alt="GeekChallenge 原稿截图 151">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image150.png" alt="GeekChallenge 原稿截图 152">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image151.png" alt="GeekChallenge 原稿截图 153">
-</details>
-
 ![GeekChallenge 原稿截图 145](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image143.png)![GeekChallenge 原稿截图 146](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image144.png)
-
 
 ``` text
 SYC{H31l_Chef_MVP_u_recOvereD_7he_tRue_OIL_sp@ce!}
@@ -2537,7 +2355,6 @@ SYC{Go0d_SVG_worK}
 **坚不可摧的审计函数？然而并没有什么用。附件：\_\_.zip**
 
 ![GeekChallenge 原稿截图 155](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image153.png)
-
 
 ```python
 import os
@@ -2684,15 +2501,6 @@ if __name__ == '__main__':
     main()
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image154.png" alt="GeekChallenge 原稿截图 156">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image157.png" alt="GeekChallenge 原稿截图 159">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image158.png" alt="GeekChallenge 原稿截图 160">
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image159.png" alt="GeekChallenge 原稿截图 161">
-</details>
-
-
 双 payload 策略：第一个包含 `os.system` 调用，会被审计拒绝；第二个是只含基础 opcode 的字典，可以通过审计。
 
 ```python
@@ -2705,16 +2513,9 @@ class Malicious:
 b'\x80\x04}\x94.'  # 字典
 ```
 
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image155.png" alt="GeekChallenge 原稿截图 157">
-</details>
-
 ![GeekChallenge 原稿截图 158](/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image156.png)
 
-
 做题时得到的flag是**SYC{EvilScre@m_019aafb29aa674fda42e1a85fd61c88f}**
-
 
 ## Pwn
 
@@ -2729,7 +2530,6 @@ b'\x80\x04}\x94.'  # 字典
 **附件：calc**
 
 这题想多了……一开始在尝试一些基础漏洞，比如整数溢出，格式化字符串漏洞……
-
 
 ```python
 from pwn import *
@@ -2757,11 +2557,6 @@ p.sendline(b'pwd')
 print(p.recvline())
 p.close()
 ```
-
-<details class="wp-source-screenshot">
-<summary>查看原始截图</summary>
-<img src="/images/wp-drafts/GeekChallenge2025-wp-Cha-god-molmol/image160.png" alt="GeekChallenge 原稿截图 162">
-</details>
 
 后来没看见啥问题，就脚本解决了……（你不会真想在20秒内口算50题吧？）
 

@@ -15,7 +15,7 @@
 
 正式文章位于 `hexo/source/_posts`，图片与附件位于 `hexo/source/images`、`hexo/source/pdf`。`hexo/astro-redirects.json` 及生成脚本保留此前 Astro 文章 URL 和旧分类的跳转入口。
 
-未发布草稿保存在 `F:/blog/source/_drafts`；普通 Hexo 构建不启用 `--draft`。已发布的 SUSCTF2025 和 GeekChallenge2025 整理稿位于 `_posts`，文章时间采用 Word 文档内部记录的最后编辑时间（北京时间）。
+未发布草稿保存在 `F:/blog/source/_drafts`；普通 Hexo 构建不启用 `--draft`。已发布的 SUSCTF2025 和 GeekChallenge2025 整理稿位于 `_posts`，SUSCTF2025 的发布日期为 2025-10-07；GeekChallenge2025 采用 Word 文档内部记录的最后编辑时间（北京时间）。
 
 ## GitHub 用户名迁移
 
