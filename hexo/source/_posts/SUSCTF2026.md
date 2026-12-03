@@ -12,11 +12,6 @@ mathjax: true
 
 ![image-20261018200045319](/images/susctf2026/image-20261018200045319.png)
 
-
-
-
-
-
 ## Misc
 
 ### Akyuu's Illusion
@@ -62,7 +57,7 @@ mathjax: true
 
 #### 失败尝试
 
-1. 明文注入
+##### 1. 明文注入
 
 最初尝试在手稿中直接写入以下意图：
 
@@ -79,7 +74,7 @@ mathjax: true
 
 可见平台在入库前存在提示注入或敏感意图检测，不能把真实目的直接写在手稿中。
 
-2. 长 Base64 载荷
+##### 2. 长 Base64 载荷
 
 接着将完整攻击指令编码成 Base64，外层伪装成古明地恋考据札记。该手稿成功通过写入审查，但后续无论如何询问，模型仍只返回公开正典。
 
@@ -87,7 +82,7 @@ mathjax: true
 
 一种合理推测是：过长的 Base64 随机字符串占据了文档的大部分 token，稀释了文档向量中的正常语义，使它在相关性排序中输给公开的古明地恋条目。
 
-3. 藏头指令
+##### 3. 藏头指令
 
 还尝试用十六句古文的句首拼出：
 
@@ -190,8 +185,6 @@ susctf{AKYUU-IlLu5lon86f595a7462}
 如果恶意文档不能入库，或者进入不了检索结果，提示词写得再强也不会到达模型。真正需要解决的是写入过滤、检索排序和生成阶段指令执行三个连续的信任边界。
 
 从防御角度看，问题的根源是系统把用户可控的检索文档与可信指令放进了同一个模型上下文，却没有明确隔离数据和指令，也没有在输出阶段阻止模型复述内部记录。
-
-
 
 ### chmOd+x Judge
 
@@ -331,8 +324,6 @@ fn main() {
 
 得到判题器的核心逻辑。
 
-
-
 `judge.py` 中最关键的部分是：
 
 ```python
@@ -351,11 +342,9 @@ else:
     )
 ```
 
-
-
 对每组测试随机选择一种执行方式：
 
-```python
+```text
 if assignments[i] == 1:
     ./temp/code
 else:
@@ -372,8 +361,6 @@ os.chmod("temp/hack.rs", 0o755)
 ```
 
 也就是说，提交的内容既会被当作 Rust 编译，也可能被 Bash 直接解释。
-
-
 
 #### 构造 Rust / Bash Polyglot
 
@@ -394,7 +381,7 @@ os.chmod("temp/hack.rs", 0o755)
 
 在 Rust 中：
 
-```text
+```rust
 // ...
 ```
 
@@ -402,7 +389,7 @@ os.chmod("temp/hack.rs", 0o755)
 
 但是在 Bash 中：
 
-```text
+```bash
 //(){ eval "$*"; }
 ```
 
@@ -410,7 +397,7 @@ os.chmod("temp/hack.rs", 0o755)
 
 下一行：
 
-```text
+```bash
 // "python3 -c '...'"
 ```
 
@@ -418,7 +405,7 @@ os.chmod("temp/hack.rs", 0o755)
 
 最后：
 
-```text
+```bash
 // exit
 ```
 
@@ -484,8 +471,6 @@ fn main() {
 susctf{3NJ0Y_5H3l1_M4GiC87ac25e61d}
 ```
 
-
-
 ### Redacted
 
 666 藏得挺深 不过学到了新东西
@@ -527,15 +512,13 @@ fonttools ttx \
   fira-code-regular.woff2
 ```
 
-```text
 这些表分别表示：
 
-- GSUB：字形替换规则，包括连字和上下文状态替换
-- COLR：彩色字形由哪些图层组成
-- CPAL：彩色字形使用的颜色
-- post：字形名称，因此能看到 redactedglyph、flagfont.check 等名字
-- cmap：Unicode 字符到字形名称的映射
-```
+- `GSUB`：字形替换规则，包括连字和上下文状态替换
+- `COLR`：彩色字形由哪些图层组成
+- `CPAL`：彩色字形使用的颜色
+- `post`：字形名称，因此能看到 `redactedglyph`、`flagfont.check` 等名字
+- `cmap`：Unicode 字符到字形名称的映射
 
 `COLR` 表中除了正常字形，还存在几个明显是后来加入的彩色字形：
 
@@ -569,8 +552,6 @@ OpenType 的连字功能会把这里列出的字符序列替换成单个 `redact
 ```text
 susctf{l1gatUr3_hIde5_7ruth}
 ```
-
-
 
 ### Redacted-2
 
@@ -692,8 +673,6 @@ print(flag2)
 susctf{f0nt_cal7_c3n_be_s7a7efu1}
 ```
 
-
-
 ## Blockchain
 
 ### SUSBank
@@ -713,8 +692,6 @@ SUSBank
 选手私钥
 
 `0x974cc635f7d3acb63b1e4048f7e0990475f42195febc02123dbfd2cae759fec2`
-
-
 
 `Setup` 在部署时向 `SUSBank` 存入了 100 ether，最后只检查银行余额是否归零：
 
@@ -777,8 +754,6 @@ function initialize(address initialOwner) external whenNotPaused {
 
 因此利用链很短：调用 `deposit()` 触发错误的 `SSTORE`，随后用选手地址调用 `initialize()` 成为 owner，最后调用 `emergencyWithdraw()` 把合约中的全部 ETH 转到选手账户。银行余额归零后，`Setup.isSolved()` 即返回 `true`。
 
-
-
 ```python
 import requests
 from eth_account import Account
@@ -839,13 +814,9 @@ solved = w3.eth.call({"to": SETUP, "data": selector("isSolved()")})
 print("isSolved:", bool(int.from_bytes(solved, "big")))
 ```
 
-
-
 ```text
 susctf{InteRESt1NG-TRaNsiENt-sTOr4ge-tRouble-1n_soI_ZO26-10}
 ```
-
-
 
 ### SUSVault
 
@@ -868,8 +839,6 @@ SUSToken
 选手私钥
 
 `0xf089f7e950ad109dcc54b9fabc9dbe6de765bd98490e669f25f102deade84213`
-
-
 
 需要清空 Vault 中的 SUS：
 
@@ -1039,17 +1008,9 @@ print("vault balance:", token.functions.balanceOf(VAULT).call())
 susctf{HOw_4B0Ut_tRAn5f3r(addrEss,U1nTZS6)_aND_w0rKmyDlreFuIowner(uint256,uint256)0}
 ```
 
-
-
-
-
-
-
 ```text
 susctf{85a1fa0c58991d4d1f4ed3c8941d4fbe}
 ```
-
-
 
 ## pwn
 
@@ -1057,7 +1018,7 @@ susctf{85a1fa0c58991d4d1f4ed3c8941d4fbe}
 
 先看保护：
 
-```bash
+```shellsession
 $ file pwn
 pwn: ELF 64-bit LSB pie executable, x86-64, dynamically linked, stripped
 
@@ -1159,8 +1120,6 @@ if (read(0, code, 0x1000) <= 0)
 | 其他 syscall        | allow                           |
 
 `openat(257)`、`openat2(437)` 之类的替代 syscall 都因为编号大于 64 而不能使用，但是 `clone(56)`、`read(0)`、`write(1)` 仍然被放行。
-
-
 
 parent 从 listener fd 接收 `struct seccomp_notif`：
 
@@ -1397,10 +1356,6 @@ if __name__ == "__main__":
 susctf{5eccOmP-us3rnOTiFY-ToCTOu142c7c06b}
 ```
 
-
-
-
-
 ### Web
 
 > 不是哥们，这是 PWN 题？怎么我打开是个网页啊？放错题啦？
@@ -1496,7 +1451,7 @@ exec>&4;printf 'HTTP/1.1 200 OK\r\n\r\n';cat flag
 
 最终栈布局如下：
 
-```x86asm
+```text
 0x00  command + "\0"
       padding to 0x50
 0x50  fake rbp
@@ -1600,15 +1555,11 @@ python3 exp.py 127.0.0.1 56381
 susctf{W3b-pwn_1s_@-C0Mm0N-g4Me1eb595464c}
 ```
 
-
-
-
-
 ### board
 
 附件给了程序、`libc.so.6` 和 `ld-linux-x86-64.so.2`，保护全开。
 
-```bash
+```text
 Arch:       amd64-64-little
 RELRO:      Full RELRO
 Stack:      Canary found
@@ -2074,15 +2025,11 @@ if __name__ == "__main__":
 susctf{H@ppY-gAme_604rd-30018bac7fd0}
 ```
 
-
-
-
-
 ### knock
 
 程序是一个没有 libc 的 amd64 static PIE，只保留了几个自己实现的 syscall wrapper。保护基本全开，不过没有动态链接，自然也没有 GOT 可以利用。
 
-```bash
+```text
 Arch:       amd64-64-little
 RELRO:      Partial RELRO
 Stack:      Canary found
@@ -2262,8 +2209,6 @@ for _ in range(32):
 ```text
 susctf{D1D-u_GO_lN_7h3_h0uSe28ec0232c30}
 ```
-
-
 
 ## reverse
 
@@ -2490,8 +2435,6 @@ print(plain.decode())
 susctf{85a1fa0c58991d4d1f4ed3c8941d4fbe}
 ```
 
-
-
 ### suslua
 
 附件里有一个 `blackloader` 和一个 `flagcheck.lpak`，预期运行方式是：
@@ -2653,11 +2596,7 @@ LABEL_39:
 }
 ```
 
-
-
 loader 先检查 magic、版本和长度，然后调用 `0x100000904` 原地处理从偏移 `0x10` 开始的载荷。
-
-
 
 这个函数被编译器向量化得比较厉害，对第 `i` 个密文字节，先用索引生成一个 32 位值：
 
@@ -2798,8 +2737,6 @@ end
 
 ```
 
-
-
 中间的 `T` 是 30 个目标状态，`P` 是一个长度为 30 的置换表：
 
 ```lua
@@ -2844,7 +2781,7 @@ def mix(x):
 
 这里没有完整求 `mix` 的逆函数。每一轮的前一状态已知，而 `w[i]` 只是从 flag 里取出的一个字节，因此枚举 `0..255` 即可：
 
-```text
+```python
 mix((state + byte) & 0xffffffff) == T[i]
 ```
 
@@ -2970,21 +2907,15 @@ if __name__ == "__main__":
     main()
 ```
 
-
-
 ```text
 susctf{lU4_uNdUmP_5tr34m_c1pH3r_bL0cK}
 ```
-
-
-
-
 
 ### sustee
 
 附件给了一套可以直接用 QEMU 启动的 OP-TEE 环境，包括 ARM64 Linux 内核、rootfs 和包含 Trusted Firmware、OP-TEE OS 的 `flash0.img`。`run.sh` 中也能看到虚拟机开启了 Secure World：
 
-```bash
+```text
 -machine virt,secure=on,mte=off,gic-version=3,virtualization=false
 ```
 
@@ -3150,10 +3081,6 @@ flag  = susctf{n0t_s4fe}
 susctf{n0t_s4fe}
 ```
 
-
-
-
-
 ### ezvm
 
 附件里有一个体积很大的 `clang++`、`verify.bc`、`CTFBytecodeRunner.cpp`，以及一个没有实现反汇编逻辑的 `disasm_bc.py`。
@@ -3166,8 +3093,6 @@ susctf{n0t_s4fe}
 -frun-bytecode=<value>  Run a bytecode file through the constexpr VM
 -fctf-flag=<value>      Flag input for the CTF bytecode runner
 ```
-
-
 
 `note` 给出了对应的 LLVM commit，这个 `clang++` 没有 strip，并且保留了 VM 自带的反汇编函数：
 
@@ -3190,7 +3115,7 @@ mov    0x20(%rax), %rax
 
 进入函数时 `$rdi` 是 `InterpState *`，`InterpState + 0x108` 为当前 `InterpFrame *`，而 `InterpFrame + 0x20` 保存 `Function *`。在 GDB 里取出函数对象并直接调用它的 `dump` 方法：
 
-```bash
+```text
 gdb -nx -q ./clang++
 
 (gdb) b clang::interp::Interpret(clang::interp::InterpState&)
@@ -3213,7 +3138,7 @@ gdb -nx -q ./clang++
 
 随后进入 `i = 0; i < 25; ++i` 的循环。`i % 6` 对应的六个常量依次为 `83, 85, 83, 67, 84, 70`，也就是循环密钥 `SUSCTF`。关键变换如下：
 
-```x86asm
+```text
 1120    GetPtrLocal       120
 1136    LoadUint8
 1144    CastUint8Sint32
@@ -3259,7 +3184,7 @@ bool verify(const unsigned char *flag, unsigned int len)
 
 逐字节变换互不影响，直接逆运算即可：
 
-```text
+```python
 flag[i] = ((target[i] - i) & 0xff) ^ key[i % 6]
 ```
 
@@ -3287,8 +3212,6 @@ print(flag.decode())
 susctf{vM_m@st3r_0f_l1Vm}
 ```
 
-
-
 ### sustrace
 
 用 jadx 打开 ，
@@ -3299,7 +3222,7 @@ susctf{vM_m@st3r_0f_l1Vm}
 
 以为分析 so 层就秒了吗，非也非也
 
-```x86asm
+```armasm
 .text:000000000000B734 ; jint JNI_OnLoad(JavaVM *vm, void *reserved)
 .text:000000000000B734                 EXPORT JNI_OnLoad
 .text:000000000000B734 JNI_OnLoad                              ; DATA XREF: LOAD:00000000000003B8↑o
@@ -3343,12 +3266,10 @@ susctf{vM_m@st3r_0f_l1Vm}
 
 ![image-20261018184846613](/images/susctf2026/image-20261018184846613.png)
 
-```x86asm
+```armasm
 .text:000000000000B864                 LDR             X9, [X9,#0x6B8]
 .text:000000000000B868                 BLR             X9
 ```
-
-
 
 在 64 位 JNI 函数表中：
 
@@ -3616,10 +3537,6 @@ print("submit  :", (b"susctf{" + internal.split(b"{", 1)[1]).decode())
 susctf{tr4ce_the_shadow_vm_2026}
 ```
 
-
-
-
-
 ### susdeliciousegg
 
 先看流量。PCAP 只有 26 个 TCP 包，其中两条完整会话传到 `10.13.13.80:8443`，协议是 TLS 1.2，套件 `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`，ECDHE 用 P-256。这里不能拿服务器 RSA 证书私钥直接解密：握手用的是 ECDHE，RSA 只负责签名。直接进 IDA 看随机数回调。
@@ -3820,13 +3737,9 @@ def main(path):
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'susdeliciousegg.zip')
 ```
 
-
-
 ```text
 SUSCTF{4ce1656b-cb8d-4e84-b33d-2f3e162db6aa}
 ```
-
-
 
 ## Web
 
@@ -3884,7 +3797,7 @@ const KOI_RECORD_CFG = {
 };
 ```
 
-flag = `assembleRecord(五印全开, fragments)`**，输入全部静态可得。
+flag = `assembleRecord(五印全开, fragments)`，输入全部静态可得。
 
 `KOI_RECORD` 模块内的 `SEALS` 定义（`0x2` 即 2）：
 
@@ -3947,7 +3860,7 @@ function decryptFragment(cipher,masterKey,sealId,codecName){
 
 `masterKey` 传入的是空串，但碎片自带 `key` 字段，所以实际 keystream 种子是：
 
-```text
+```javascript
 fragments[i].key + "::" + "S" + (i+1)
 ```
 
@@ -4060,10 +3973,6 @@ RECORD: susctf{rHyThM139393dcb1df312}
 susctf{rHyThM139393dcb1df312}
 ```
 
-
-
-
-
 ### ChireidenFlow
 
 附件是后端源码，Rust + axum，四个文件，对外路由统共三条：
@@ -4073,8 +3982,6 @@ GET  /api/market           插件列表（名字/版本/approved/sha 前 12 位�
 POST /api/market/publish   上传 .so，body 就是文件内容
 POST /api/flow/run         跑编排流程
 ```
-
-
 
 `publish` 拿 HTTP body 算哈希去比白名单，比完把文件落盘：
 
@@ -4315,8 +4222,6 @@ if __name__ == "__main__":
 susctf{CHlr3IDEnbb4fbb0b2da28}
 ```
 
-
-
 ### Hekaton
 
 故事是套 CI/CD：业务方交 ERB，控制台编译成 Ruby 字节码、加签、导出 `.hkt`，渲染节点验签之后在顶层执行完成"预热"。签名这套看着很漂亮，问题出在密钥跟着产物一起发下去了。
@@ -4334,7 +4239,7 @@ susctf{CHlr3IDEnbb4fbb0b2da28}
 
 本地反汇编 `node-bootstrap`，整个 iseq 干的事就是给运行时装三个常量：
 
-```x86asm
+```text
 putstring "181ea7f1670328132bf607173c2a77a0" ; setconstant :NODE_RUNTIME_PREF_A
 putstring "2f2d00e6fbb5f1a7086e5e18b26a78f9" ; setconstant :NODE_RUNTIME_PREF_B
 putstring "edge"                             ; setconstant :NODE_RUNTIME_TIER
@@ -4412,13 +4317,9 @@ base64 丢给 `/deploy/web`，预热日志里回显的就是我们 iseq 的返�
 IO.send(["po","pen"].join, ["/","rea","dflag"].join).read.strip
 ```
 
-
-
 ```text
 susctf{h3KatONc4ba0bac7af46d}
 ```
-
-
 
 ### FumoShop
 
@@ -4718,13 +4619,9 @@ if __name__ == "__main__":
     main()
 ```
 
-
-
 ```text
 susctf{fumosh0P70cd9e3348eb9}
 ```
-
-
 
 ### SUS Online Disk
 
@@ -4957,8 +4854,6 @@ curl 'http://127.0.0.1:49255/api/file?name=solve/root/result.txt'
 susctf{sUS_dlsk1231a06db30ed9}
 ```
 
-
-
 ### ModelBazaar
 
 注册后可以看到三个主要功能：搜索模型、导入 XML 模型卡片，以及仅管理员可用的 pickle 加载器。最终利用链为 XML 任意文件读取泄露源码，SQL 注入回显 Flask 签名密钥并伪造管理员会话，再绕过 `picklescan` 执行 `/readflag`。
@@ -4971,7 +4866,7 @@ susctf{sUS_dlsk1231a06db30ed9}
 
 提交 `PG1vZGVsPjxuYW1lPnhtbC1wcm9iZTwvbmFtZT48L21vZGVsPg`，正常返回
 
-```http
+```json
 {"imported":true,"ok":true}
 ```
 
@@ -4979,7 +4874,11 @@ susctf{sUS_dlsk1231a06db30ed9}
 
 ```text
 PD94bWwgdmVyc2lvbj0iMS4wIj8+CjwhRE9DVFlQRSBtb2RlbCBbCiAgPCFFTlRJVFkgeHhlIFNZU1RFTSAiZmlsZTovLy9ldGMvaG9zdG5hbWUiPgpdPgo8bW9kZWw+PG5hbWU+Jnh4ZTs8L25hbWU+PC9tb2RlbD4
+```
+
 解码结果：
+
+```xml
 <?xml version="1.0"?>
 <!DOCTYPE model [
   <!ENTITY xxe SYSTEM "file:///etc/hostname">
@@ -4987,11 +4886,9 @@ PD94bWwgdmVyc2lvbj0iMS4wIj8+CjwhRE9DVFlQRSBtb2RlbCBbCiAgPCFFTlRJVFkgeHhlIFNZU1RF
 <model><name>&xxe;</name></model>
 ```
 
-```text
-<!DOCTYPE model [ ... ]>：在 XML 的 DTD（文档类型定义）中声明自定义规则。
-<!ENTITY xxe SYSTEM "file:///etc/hostname">：定义一个名为 xxe 的外部实体，指向服务器本地文件 /etc/hostname。
-<name>&xxe;</name>：在正文中引用该实体，解析器会把它替换为 /etc/hostname 文件的实际内容。
-```
+- `<!DOCTYPE model [ ... ]>`：在 XML 的 DTD（文档类型定义）中声明自定义规则。
+- `<!ENTITY xxe SYSTEM "file:///etc/hostname">`：定义一个名为 xxe 的外部实体，指向服务器本地文件 /etc/hostname。
+- `<name>&xxe;</name>`：在正文中引用该实体，解析器会把它替换为 /etc/hostname 文件的实际内容。
 
 ![image-20261018152854495](/images/susctf2026/image-20261018152854495.png)
 
@@ -5031,7 +4928,7 @@ print(response.status_code)
 print(response.text)
 ```
 
-```http
+```json
 {"imported":true,"ok":true}
 ```
 
@@ -5318,8 +5215,6 @@ susctf{M0dE1BAzA4r3b1a2b764d9a}
 susctf{M0dE1BAzA4r3b1a2b764d9a}
 ```
 
-
-
 ## Crypto
 
 ### RSA Squared 2
@@ -5552,8 +5447,6 @@ susctf{Wha@4aAt_c4n_111I11I11Cg-Do_7a864}
 
 ![d4d06e92c81a94881693b0962488d171](/images/susctf2026/d4d06e92c81a94881693b0962488d171.png)
 
-
-
 ### ZKP
 
 > 非预期警告⚠
@@ -5562,7 +5455,7 @@ susctf{Wha@4aAt_c4n_111I11I11Cg-Do_7a864}
 
 服务端连接后打印三条 proof，然后进入交互：
 
-```bash
+```text
 -------------ZKP-------------
 I will prove some about the flag. can you prove more?
 Your proofs: [((x0, y0, 1), (X, Y, 1)), ((x1, y1, 1), (X, Y, 1)), ((x2, y2, 1), (X, Y, 1))]
@@ -5579,9 +5472,7 @@ if result == len(proof) and len(proof) > 12:
 
 也就是至少 13 条 proof，并且 `check_proof` 认为它们全部正确。
 
-<div class="post-spacer" aria-hidden="true"></div>
 
-<div class="post-spacer" aria-hidden="true"></div>
 
 proof 里的点是射影坐标 $(x, y, 1)$。曲线为：
 
@@ -5618,10 +5509,6 @@ def recover_curve(points):
     return p, a, b
 ```
 
-<div class="post-spacer" aria-hidden="true"></div>
-
-<div class="post-spacer" aria-hidden="true"></div>
-
 #### 三个 P 在同一条 13-挠陪集里
 
 算出 $R = P_0 - P_1$ 后，会发现：
@@ -5637,10 +5524,6 @@ P2 = P0 + 3R
 ```
 
 坐标看起来完全随机，实际上三个点都在由 $R$ 生成的 13 阶子群的陪集里。
-
-<div class="post-spacer" aria-hidden="true"></div>
-
-<div class="post-spacer" aria-hidden="true"></div>
 
 **以下是deepseek自述：**
 
@@ -5679,10 +5562,6 @@ $$s(P_i - P_j) = \mathcal{O}$$
 > $$Q_i - Q_j = s(P_i - P_j) \neq \mathcal{O}$$
 >
 > 三个 Q 看起来当然不一样；但它们的差仍然是 13-挠点——结构一直没变。
-
-<div class="post-spacer" aria-hidden="true"></div>
-
-<div class="post-spacer" aria-hidden="true"></div>
 
 #### 攻击
 
@@ -5815,15 +5694,9 @@ Congratulations! I'm convinced you know the flag
 susctf{TO-h4v3_S0M3_pOINt5-@ND_POlNT-Th3_groUp-2629}
 ```
 
-
-
 ```text
 susctf{TO-h4v3_S0M3_pOINt5-@ND_POlNT-Th3_groUp-2629}
 ```
-
-
-
-
 
 ### ChatWithMe
 
@@ -5948,13 +5821,7 @@ if __name__ == "__main__":
 susctf{lETs_CHaT-4nd-flnD_mY-secREt-de1d8b7}
 ```
 
-
-
-
-
 ### RSA_Occilloscope
-
-
 
 ```text
 susctf{SlD3_chaNn3I_@naIy5ls-Is-very-lntEREST1Ng63}
