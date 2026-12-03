@@ -3,7 +3,7 @@ title: SUSCTF2026 Writeup
 date: 2026-10-18 22:18:54
 updated: 2026-10-18 22:18:54
 slug: SUSCTF2026
-author: bryobryo
+author: Bryo
 categories: [competitions]
 tags: [SUSCTF, CTF]
 toc: true
@@ -5467,8 +5467,6 @@ if result == len(proof) and len(proof) > 12:
 ```
 
 也就是至少 13 条 proof，并且 `check_proof` 认为它们全部正确。
-
-
 
 proof 里的点是射影坐标 $(x, y, 1)$。曲线为：
 

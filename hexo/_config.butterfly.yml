@@ -296,7 +296,7 @@ aside:
       link: https://github.com/bryobryo
   card_announcement:
     enable: true
-    content: 欢迎来到 bryobryo 的博客。
+    content: 欢迎来到 Bryo 的博客。
   card_recent_post:
     enable: true
     # If set 0 will show all
