@@ -88,13 +88,13 @@ $$
 
 **注意** 即使幂级数在收敛圆周上处处收敛，和函数也仍可能在圆周上有奇点。
 
-例如
+> **例（收敛圆周上的奇点）**
+>
+> $$
+> f(z)=\sum_{n=1}^{\infty}\frac{z^n}{n^2},\qquad R=1.
+> $$
 
-$$
-f(z)=\sum_{n=1}^{\infty}\frac{z^n}{n^2},\qquad R=1.
-$$
-
-在 $|z|=1$ 上，$\sum |z^n/n^2|=\sum 1/n^2$ 收敛，故原级数在闭圆 $|z|\leq1$ 上绝对且一致收敛。但是在圆内
+**解** 在 $|z|=1$ 上，$\sum |z^n/n^2|=\sum 1/n^2$ 收敛，故原级数在闭圆 $|z|\leq1$ 上绝对且一致收敛。但是在圆内
 
 $$
 f'(z)=1+\frac z2+\frac{z^2}3+\cdots
@@ -154,18 +154,20 @@ $$
 > \quad |z|<1,\quad k\in\mathbb Z.
 > $$
 
-**广义二项式展开** 取在 $z=0$ 处函数值为 $1$ 的解析分支：
+<!-- -->
 
-$$
-\begin{aligned}
-(1+z)^\alpha
-&=\sum_{n=0}^{\infty}\binom{\alpha}{n}z^n\\
-&=1+\alpha z+\frac{\alpha(\alpha-1)}{2!}z^2+\cdots,
-\qquad |z|<1,
-\end{aligned}
-$$
-
-其中 $\binom{\alpha}{0}=1$，$\binom{\alpha}{n}=\alpha(\alpha-1)\cdots(\alpha-n+1)/n!$。
+> **例（广义二项式展开）** 取在 $z=0$ 处函数值为 $1$ 的解析分支：
+>
+> $$
+> \begin{aligned}
+> (1+z)^\alpha
+> &=\sum_{n=0}^{\infty}\binom{\alpha}{n}z^n\\
+> &=1+\alpha z+\frac{\alpha(\alpha-1)}{2!}z^2+\cdots,
+> \qquad |z|<1,
+> \end{aligned}
+> $$
+>
+> 其中 $\binom{\alpha}{0}=1$，$\binom{\alpha}{n}=\alpha(\alpha-1)\cdots(\alpha-n+1)/n!$。
 
 ## Taylor 展开的例题
 
