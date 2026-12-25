@@ -19,7 +19,7 @@ $$
 其中系数为
 
 $$
-c_n=\frac1{2\pi i}\oint_{\Gamma_\rho}
+c_n=\frac{1}{2\pi i}\oint_{\Gamma_\rho}
 \frac{f(\zeta)}{(\zeta-a)^{n+1}}\,d\zeta
 =\frac{f^{(n)}(a)}{n!},
 \qquad n=0,1,2,\ldots.
@@ -30,7 +30,7 @@ $\Gamma_\rho$ 为逆时针圆周 $|\zeta-a|=\rho$，其中 $0<\rho<R$。
 **证明** 固定圆 $K$ 内任意一点 $z$，选取满足 $|z-a|<\rho<R$ 的圆周 $\Gamma_\rho$。由柯西积分公式，
 
 $$
-f(z)=\frac1{2\pi i}\oint_{\Gamma_\rho}
+f(z)=\frac{1}{2\pi i}\oint_{\Gamma_\rho}
 \frac{f(\zeta)}{\zeta-z}\,d\zeta.
 $$
 
@@ -39,7 +39,7 @@ $$
 $$
 \frac{f(\zeta)}{\zeta-z}
 =\frac{f(\zeta)}{\zeta-a}
-\cdot\frac1{1-\frac{z-a}{\zeta-a}}.
+\cdot\frac{1}{1-\frac{z-a}{\zeta-a}}.
 $$
 
 当 $\zeta\in\Gamma_\rho$ 时，
@@ -52,17 +52,17 @@ $$
 由等比级数可得
 
 $$
-\frac1{1-\frac{z-a}{\zeta-a}}
+\frac{1}{1-\frac{z-a}{\zeta-a}}
 =\sum_{n=0}^{\infty}\left(\frac{z-a}{\zeta-a}\right)^n.
 $$
 
-右侧级数关于 $\zeta$ 在圆周上一致收敛；乘以有界连续函数 $f(\zeta)/(\zeta-a)$ 后仍一致收敛。因此可以逐项积分：
+右侧级数关于 $\zeta$ 在圆周上一致收敛；乘以有界连续函数 $\frac{f(\zeta)}{\zeta-a}$ 后仍一致收敛。因此可以逐项积分：
 
 $$
 \begin{aligned}
 f(z)
 &=\sum_{n=0}^{\infty}
-\left[\frac1{2\pi i}\oint_{\Gamma_\rho}
+\left[\frac{1}{2\pi i}\oint_{\Gamma_\rho}
 \frac{f(\zeta)}{(\zeta-a)^{n+1}}\,d\zeta\right](z-a)^n\\
 &=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(z-a)^n.
 \end{aligned}
@@ -94,11 +94,11 @@ $$
 > f(z)=\sum_{n=1}^{\infty}\frac{z^n}{n^2},\qquad R=1.
 > $$
 
-**解** 在 $|z|=1$ 上，$\sum |z^n/n^2|=\sum 1/n^2$ 收敛，故原级数在闭圆 $|z|\leq1$ 上绝对且一致收敛。但是在圆内
+**解** 在 $|z|=1$ 上，$\sum \left|\frac{z^n}{n^2}\right|=\sum \frac{1}{n^2}$ 收敛，故原级数在闭圆 $|z|\leq1$ 上绝对且一致收敛。但是在圆内
 
 $$
-f'(z)=1+\frac z2+\frac{z^2}3+\cdots
-=\sum_{n=1}^{\infty}\frac{z^{n-1}}n.
+f'(z)=1+\frac{z}{2}+\frac{z^2}{3}+\cdots
+=\sum_{n=1}^{\infty}\frac{z^{n-1}}{n}.
 $$
 
 当 $z$ 沿实轴在单位圆内趋于 $1$ 时，$f'(z)\to+\infty$，故 $z=1$ 是阻碍 $f$ 解析延拓的奇点。
@@ -119,7 +119,7 @@ $$
 > $$
 > \begin{aligned}
 > \cos z
-> &=\frac{e^{iz}+e^{-iz}}2\\
+> &=\frac{e^{iz}+e^{-iz}}{2}\\
 > &=\sum_{n=0}^{\infty}\frac{(-1)^nz^{2n}}{(2n)!},\\[4pt]
 > \sin z
 > &=\frac{e^{iz}-e^{-iz}}{2i}\\
@@ -136,7 +136,7 @@ $$
 > 其 Taylor 系数为
 >
 > $$
-> c_n=\frac{(-1)^{n-1}}n,\qquad n=1,2,\ldots,
+> c_n=\frac{(-1)^{n-1}}{n},\qquad n=1,2,\ldots,
 > $$
 >
 > 故
@@ -150,7 +150,7 @@ $$
 >
 > $$
 > [\ln(1+z)]_k=2k\pi i+
-> \sum_{n=1}^{\infty}\frac{(-1)^{n-1}}n z^n,
+> \sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n} z^n,
 > \quad |z|<1,\quad k\in\mathbb Z.
 > $$
 
@@ -167,18 +167,18 @@ $$
 > \end{aligned}
 > $$
 >
-> 其中 $\binom{\alpha}{0}=1$，$\binom{\alpha}{n}=\alpha(\alpha-1)\cdots(\alpha-n+1)/n!$。
+> 其中 $\binom{\alpha}{0}=1$，$\binom{\alpha}{n}=\frac{\alpha(\alpha-1)\cdots(\alpha-n+1)}{n!}$。
 
 ## Taylor 展开的例题
 
-> **例 4.10** 将 $e^z/(1-z)$ 展开为 $z$ 的幂级数。
+> **例 4.10** 将 $\frac{e^z}{1-z}$ 展开为 $z$ 的幂级数。
 
 **解** 最近奇点为 $z=1$，故 $R=1$。在 $|z|<1$ 内，
 
 $$
 e^z=\sum_{n=0}^{\infty}\frac{z^n}{n!},
 \qquad
-\frac1{1-z}=\sum_{n=0}^{\infty}z^n.
+\frac{1}{1-z}=\sum_{n=0}^{\infty}z^n.
 $$
 
 两个绝对收敛级数作柯西积：
@@ -186,40 +186,40 @@ $$
 $$
 \begin{aligned}
 \frac{e^z}{1-z}
-&=\sum_{n=0}^{\infty}\left(\sum_{k=0}^n\frac1{k!}\right)z^n\\
-&=1+\left(1+\frac1{1!}\right)z
-+\left(1+\frac1{1!}+\frac1{2!}\right)z^2\\
-&\quad+\left(1+\frac1{1!}+\frac1{2!}+\frac1{3!}\right)z^3+\cdots.
+&=\sum_{n=0}^{\infty}\left(\sum_{k=0}^n\frac{1}{k!}\right)z^n\\
+&=1+\left(1+\frac{1}{1!}\right)z
++\left(1+\frac{1}{1!}+\frac{1}{2!}\right)z^2\\
+&\quad+\left(1+\frac{1}{1!}+\frac{1}{2!}+\frac{1}{3!}\right)z^3+\cdots.
 \end{aligned}
 $$
 
 > **例 4.11** 将 $\sqrt{z+i}$ 的主值分支展开为 $z$ 的幂级数。
 
-**解** 最近分支点为 $z=-i$，取 $\sqrt{i}=(1+i)/\sqrt2$。在 $|z|<1$ 内，
+**解** 最近分支点为 $z=-i$，取 $\sqrt{i}=\frac{1+i}{\sqrt{2}}$。在 $|z|<1$ 内，
 
 $$
 \begin{aligned}
 \sqrt{z+i}
-&=\sqrt{i}\left(1+\frac zi\right)^{1/2}\\
-&=\frac{1+i}{\sqrt2}\left[1+\frac12\frac zi
-+\frac{\frac12(-\frac12)}{2!}\left(\frac zi\right)^2+\cdots\right]\\
-&=\frac{1+i}{\sqrt2}\left(1-\frac i2z+\frac18z^2+\cdots\right).
+&=\sqrt{i}\left(1+\frac{z}{i}\right)^{\frac{1}{2}}\\
+&=\frac{1+i}{\sqrt2}\left[1+\frac{1}{2}\frac{z}{i}
++\frac{\frac{1}{2}(-\frac{1}{2})}{2!}\left(\frac{z}{i}\right)^2+\cdots\right]\\
+&=\frac{1+i}{\sqrt2}\left(1-\frac{i}{2}z+\frac{1}{8}z^2+\cdots\right).
 \end{aligned}
 $$
 
 其收敛半径 $R=1$。
 
-> **例 4.13** 将 $f(z)=z/(z+2)$ 展开为 $z-1$ 的幂级数。
+> **例 4.13** 将 $f(z)=\frac{z}{z+2}$ 展开为 $z-1$ 的幂级数。
 
 **解**
 
 $$
 \begin{aligned}
 f(z)
-&=1-\frac2{z+2}\\
-&=1-\frac23\cdot\frac1{1+\frac{z-1}3}\\
-&=1-\frac23\sum_{n=0}^{\infty}(-1)^n\left(\frac{z-1}3\right)^n\\
-&=\frac13+\frac23\sum_{n=1}^{\infty}
+&=1-\frac{2}{z+2}\\
+&=1-\frac{2}{3}\cdot\frac{1}{1+\frac{z-1}{3}}\\
+&=1-\frac{2}{3}\sum_{n=0}^{\infty}(-1)^n\left(\frac{z-1}{3}\right)^n\\
+&=\frac{1}{3}+\frac{2}{3}\sum_{n=1}^{\infty}
 (-1)^{n-1}\frac{(z-1)^n}{3^n}.
 \end{aligned}
 $$
@@ -229,7 +229,7 @@ $$
 > **例 4.14** 设
 >
 > $$
-> \frac1{1-z-z^2}=\sum_{n=0}^{\infty}c_nz^n.
+> \frac{1}{1-z-z^2}=\sum_{n=0}^{\infty}c_nz^n.
 > $$
 >
 > 1. 证明 $c_n=c_{n-1}+c_{n-2}$（$n\geq2$）。
@@ -241,7 +241,7 @@ $$
 (1) **方法一：系数积分公式。** 取充分小的正向圆周 $\Gamma_\rho$，则
 
 $$
-c_n=\frac1{2\pi i}\oint_{\Gamma_\rho}
+c_n=\frac{1}{2\pi i}\oint_{\Gamma_\rho}
 \frac{1}{(1-\zeta-\zeta^2)\zeta^{n+1}}\,d\zeta.
 $$
 
@@ -250,9 +250,9 @@ $$
 $$
 \begin{aligned}
 c_{n-1}+c_{n-2}
-&=\frac1{2\pi i}\oint_{\Gamma_\rho}
+&=\frac{1}{2\pi i}\oint_{\Gamma_\rho}
 \frac{\zeta+\zeta^2}{(1-\zeta-\zeta^2)\zeta^{n+1}}\,d\zeta\\
-&=c_n-\frac1{2\pi i}\oint_{\Gamma_\rho}\frac{d\zeta}{\zeta^{n+1}}\\
+&=c_n-\frac{1}{2\pi i}\oint_{\Gamma_\rho}\frac{d\zeta}{\zeta^{n+1}}\\
 &=c_n.
 \end{aligned}
 $$
@@ -272,10 +272,10 @@ $$
 (2) 由递推式依次得到 $c_2=2$、$c_3=3$、$c_4=5$，故
 
 $$
-\frac1{1-z-z^2}=1+z+2z^2+3z^3+5z^4+\cdots.
+\frac{1}{1-z-z^2}=1+z+2z^2+3z^3+5z^4+\cdots.
 $$
 
-(3) 解 $1-z-z^2=0$，得 $z=(-1\pm\sqrt5)/2$。与原点最近的奇点为 $(\sqrt5-1)/2$，故
+(3) 解 $1-z-z^2=0$，得 $z=\frac{-1\pm\sqrt{5}}{2}$。与原点最近的奇点为 $\frac{\sqrt{5}-1}{2}$，故
 
 $$
 |z|<\frac{\sqrt5-1}{2}.
